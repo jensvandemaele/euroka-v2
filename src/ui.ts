@@ -307,18 +307,24 @@ function metId(nieuw: HTMLElement, id: string): HTMLElement {
 export function bouwKop(pagina: string): void {
   const kop = element("kop");
   kop.replaceChildren();
-  const rij = maak("div", "mx-auto flex max-w-5xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between", "");
-  const logo = maak("img", "h-14 w-auto self-start sm:self-center", "");
+  const rij = maak("div", "mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-5", "");
+  const logo = maak("img", "h-14 w-auto", "");
   logo.setAttribute("src", "img/euroka-liggend.png");
   logo.setAttribute("alt", "Euroka");
   logo.setAttribute("width", "658");
   logo.setAttribute("height", "240");
   // Het logo is een link naar de homepage.
-  const naarHome = maak("a", "self-start sm:self-center", "");
+  const naarHome = maak("a", "", "");
   naarHome.setAttribute("href", "index.html");
   naarHome.setAttribute("aria-label", "Euroka, naar de homepage");
   naarHome.append(logo);
   rij.append(naarHome);
+
+  // De hamburgerknop: alleen op een smal scherm (gsm). Hij toont of verbergt de knoppen en het menu.
+  const hamburger = metId(maakKnop("☰ Menu", "knop-tweede sm:hidden", wisselMenu), "knop-menu");
+  hamburger.setAttribute("aria-expanded", "false");
+  hamburger.setAttribute("aria-controls", "kop-knoppen kop-menu");
+  rij.append(hamburger);
 
   const rechts = maak("div", "flex flex-col gap-3 sm:flex-row sm:items-end", "");
   rechts.append(metId(maakKnop("Seniorenweergave", "knop-tweede", wisselWeergave), "knop-weergave"));
@@ -338,8 +344,14 @@ export function bouwKop(pagina: string): void {
     aanmelden.setAttribute("href", "login.html");
     rechts.append(aanmelden);
   }
-  rij.append(rechts);
+  // Op gsm staan de knoppen verborgen tot de hamburgerknop ze toont; vanaf sm altijd zichtbaar.
+  const knoppen = metId(maak("div", "hidden w-full sm:block sm:w-auto", ""), "kop-knoppen");
+  knoppen.append(rechts);
+  rij.append(knoppen);
   kop.append(rij);
+  // Ook het menu zelf staat in een blok dat de hamburgerknop toont of verbergt.
+  const menublok = metId(maak("div", "hidden sm:block", ""), "kop-menu");
+  kop.append(menublok);
 
   // Het menu voor een bezoeker zonder account: de homepage, de delen van de homepage en contact.
   if (toestand.aangemeldId === null) {
@@ -348,6 +360,8 @@ export function bouwKop(pagina: string): void {
     for (const [naam, tekst, adres] of BEZOEKERSMENU) {
       const link = metId(maak("a", naam === pagina ? "navknop navknop-actief" : "navknop", tekst), `nav-${naam}`);
       link.setAttribute("href", adres);
+      // Een link naar een deel van dezelfde pagina: het menu op gsm weer sluiten.
+      link.addEventListener("click", sluitMenu);
       // Op gsm staan twee knoppen naast elkaar; "Contact" is de vijfde en krijgt de hele breedte.
       if (naam === "contact") {
         link.classList.add("col-span-2", "sm:col-span-1");
@@ -357,7 +371,7 @@ export function bouwKop(pagina: string): void {
       }
       menu.append(link);
     }
-    kop.append(menu);
+    menublok.append(menu);
   }
 
   // Het menu: gewone links. De pagina die open staat, krijgt de amberkleur.
@@ -372,7 +386,24 @@ export function bouwKop(pagina: string): void {
       }
       menu.append(link);
     }
-    kop.append(menu);
+    menublok.append(menu);
+  }
+}
+
+// De hamburgerknop: toont of verbergt op gsm de knoppen en het menu in de kop.
+function wisselMenu(): void {
+  const open = element("kop-menu").classList.contains("hidden");
+  element("kop-knoppen").classList.toggle("hidden", !open);
+  element("kop-menu").classList.toggle("hidden", !open);
+  const knop = element("knop-menu");
+  knop.textContent = open ? "✕ Sluiten" : "☰ Menu";
+  knop.setAttribute("aria-expanded", open ? "true" : "false");
+}
+
+// Sluit het menu op gsm (bijvoorbeeld na een klik op "Hoe het werkt").
+function sluitMenu(): void {
+  if (!element("kop-menu").classList.contains("hidden")) {
+    wisselMenu();
   }
 }
 
