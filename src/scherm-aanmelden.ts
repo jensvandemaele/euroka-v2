@@ -6,7 +6,7 @@ import type { Controle } from "./types";
 import { bewaarKeuze, bewaarMelding } from "./data";
 import { meldAanMetWachtwoord, registreer } from "./database";
 import { controleerEmailVorm, controleerTekst, controleerWachtwoord } from "./logica";
-import { bijVerzenden, focusOp, gaNaar, leesVeld, toonFout, toonMelding, vulVeld } from "./ui";
+import { bijVerzenden, element, focusOp, gaNaar, leesVeld, toonFout, toonMelding, vulVeld } from "./ui";
 
 // Na het aanmelden: de keuze van rekening en maand leegmaken (de volgende pagina kiest de
 // eerste rekening en de nieuwste maand), de melding klaarzetten en naar het overzicht gaan.
@@ -71,8 +71,23 @@ async function maakAccount(): Promise<void> {
   naarOverzicht(`Welkom, ${voornaam}. Uw account en uw zichtrekening zijn gemaakt.`);
 }
 
-// Koppelt de twee formulieren van dit scherm.
+// Toont één van de twee formulieren. Het adres beslist: login.html#formulier-registreren toont
+// "Nieuw account maken", elk ander adres toont "Aanmelden". De cursor staat meteen in het eerste veld.
+function toonFormulier(): void {
+  const registreren = location.hash === "#formulier-registreren";
+  element("formulier-registreren").classList.toggle("hidden", !registreren);
+  element("formulier-aanmelden").classList.toggle("hidden", registreren);
+  // Even wachten: de browser springt bij het laden zelf naar #formulier-registreren en zou de
+  // cursor anders weer uit het veld halen.
+  setTimeout(() => focusOp(registreren ? "registreer-voornaam" : "aanmeld-email"), 100);
+}
+
+// Koppelt de twee formulieren van dit scherm en toont het juiste formulier.
+// De links "Maak gratis een account" en "Meld u aan" veranderen alleen het deel na # in het adres;
+// het event hashchange wisselt dan van formulier.
 export function koppelAanmelden(): void {
   bijVerzenden("formulier-aanmelden", meldAan);
   bijVerzenden("formulier-registreren", maakAccount);
+  window.addEventListener("hashchange", toonFormulier);
+  toonFormulier();
 }

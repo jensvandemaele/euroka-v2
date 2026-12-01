@@ -79,7 +79,7 @@ Nodig: Node.js 20 of hoger.
 | `src/logica.ts` | Berekeningen, validatie en businessregels (raakt de pagina niet aan) |
 | `src/ui.ts` | Wat alle pagina's delen: de toestand van de app, hulpfuncties, de kop met het menu (`bouwKop`), het bevestigingsscherm (`bouwDialoog`), de twee weergaven, naar een andere pagina gaan (`gaNaar`) en van maand wisselen |
 | `src/scherm-home.ts` | De homepage: wie al aangemeld is, krijgt de knop "Naar mijn overzicht" |
-| `src/scherm-aanmelden.ts` | Aanmelden en account maken (`login.html`) |
+| `src/scherm-aanmelden.ts` | Aanmelden en account maken (`login.html`; toont één formulier: `#formulier-registreren` = account maken) |
 | `src/scherm-overzicht.ts` | Het overzicht met het cirkeldiagram |
 | `src/scherm-inkomsten.ts` | Inkomsten |
 | `src/scherm-uitgaven.ts` | Uitgaven (zoeken, filteren, de drie waarschuwingen) en vaste kosten |

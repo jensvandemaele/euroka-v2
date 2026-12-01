@@ -24,13 +24,13 @@
     <p id="melding" class="mb-6 hidden rounded-xl border-2 p-4 font-bold" role="status" aria-live="polite"></p>
 
     <section id="scherm-aanmelden" class="verschijn">
-      <img src="/img/euroka-logo.png" alt="" width="397" height="520" class="mx-auto mb-6 h-48 w-auto">
-      <h1 class="kop">Zie in één cirkel hoe u rondkomt.</h1>
-      <p class="mx-auto mt-4 max-w-2xl text-center text-zacht">Wat moet u vast betalen, wat gaf u al uit, en wat kan u deze maand nog besteden? Euroka toont het u groot en duidelijk, zonder koppeling met uw bank.</p>
+      <h1 class="kop">Welkom bij Euroka</h1>
       <p class="mx-auto mt-4 max-w-2xl rounded-xl border-2 border-amber p-4"><strong>Dit is een schoolopdracht met fictieve gegevens.</strong> Wil u de app zien met gevulde schermen? Maak dan een account met het e-mailadres <strong>maria.declercq@voorbeeld.be</strong> of <strong>roger.vanhoutte@voorbeeld.be</strong> en een wachtwoord naar keuze. Gebruik geen wachtwoord dat u elders ook gebruikt.</p>
 
-      <div class="mt-8 grid gap-6 md:grid-cols-2">
-        <!-- Formulier aanmelden: meldAan() stuurt e-mailadres en wachtwoord naar Supabase Auth. Links en rechts naast elkaar vanaf tablet (md:grid-cols-2). -->
+      <!-- Er staat altijd maar één formulier op het scherm: toonFormulier() in scherm-aanmelden.ts kiest
+           het formulier via het adres. login.html = aanmelden, login.html#formulier-registreren = account maken. -->
+      <div class="mx-auto mt-8 max-w-lg">
+        <!-- Formulier aanmelden: meldAan() stuurt e-mailadres en wachtwoord naar Supabase Auth. -->
         <form id="formulier-aanmelden" class="kaart" novalidate>
           <h2 class="kop-klein">Aanmelden</h2>
           <div class="mt-4">
@@ -43,10 +43,11 @@
           </div>
           <p id="fout-aanmelden" class="foutregel hidden" role="alert"></p>
           <button type="submit" class="knop mt-5 w-full">Aanmelden</button>
+          <p class="mt-5 text-center">Nog geen account? <a id="link-naar-registreren" class="font-bold text-amber underline underline-offset-4" href="#formulier-registreren">Maak gratis een account</a></p>
         </form>
 
         <!-- Formulier nieuw account: maakAccount() maakt een account bij Supabase Auth; de database maakt de gebruiker, een eigen zichtrekening en de toegang als eigenaar. -->
-        <form id="formulier-registreren" class="kaart" novalidate>
+        <form id="formulier-registreren" class="kaart hidden" novalidate>
           <h2 class="kop-klein">Nieuw account maken</h2>
           <div class="mt-4">
             <label class="label" for="registreer-voornaam">Voornaam</label>
@@ -67,6 +68,7 @@
           <p class="mt-3 text-zacht">U krijgt meteen een eigen zichtrekening.</p>
           <p id="fout-registreren" class="foutregel hidden" role="alert"></p>
           <button type="submit" class="knop mt-5 w-full">Account maken</button>
+          <p class="mt-5 text-center">Al een account? <a id="link-naar-aanmelden" class="font-bold text-amber underline underline-offset-4" href="#formulier-aanmelden">Meld u aan</a></p>
         </form>
       </div>
 

@@ -405,6 +405,10 @@ Getest op de gebouwde versie (`npm run bouw`) in de submap `/euroka-v2/`, zoals 
 | H08 | De knop Seniorenweergave op de homepage maakt de tekst groter (16 → 18 px) | Geslaagd |
 | H09 | In de kop staat voor een bezoeker de knop "Aanmelden", behalve op `login.html` zelf | Geslaagd |
 | H10 | Aangemeld: de knoppen van de homepage worden "Naar mijn overzicht" | Nog te testen met het echte Supabase-project |
+| H11 | "Ik heb al een account" opent `login.html` met alleen het formulier Aanmelden; de cursor staat in het e-mailveld | Geslaagd (1366 en 390 px) |
+| H12 | "Gratis account maken" (boven en onderaan de homepage) opent alleen het formulier Nieuw account maken; de cursor staat in Voornaam | Geslaagd (1366 en 390 px) |
+| H13 | De links "Meld u aan" en "Maak gratis een account" wisselen van formulier; de terugknop van de browser wisselt mee | Geslaagd |
+| H14 | Validatie blijft werken: leeg registreren geeft "Vul uw voornaam in.", een fout e-mailadres bij aanmelden geeft een foutregel | Geslaagd |
 
 ## 6. Bekende problemen
 
