@@ -18,7 +18,8 @@
   <a href="#inhoud" class="knop sr-only focus:not-sr-only">Naar de inhoud</a>
 
   <!-- De kop: leeg in de HTML, gevuld door bouwKop() in src/ui.ts -->
-  <header id="kop" class="border-b border-rand"></header>
+  <!-- Zolang de kop leeg is (JavaScript bouwt hem), houden we al zijn hoogte vrij: zo springt de pagina niet (CLS). -->
+  <header id="kop" class="border-b border-rand [&:empty]:min-h-[221px] sm:[&:empty]:min-h-[97px]"></header>
 
   <main id="inhoud">
     <div class="mx-auto max-w-5xl px-4">
