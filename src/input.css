@@ -57,6 +57,8 @@ html { font-size: 16px; color-scheme: dark; }
    met € 0,00 blijft het scherm even donker. Duurt het langer dan 1 seconde, dan verschijnt zacht
    "Even laden…" (animatie met vertraging). startPagina() in start.ts haalt de class weg. */
 body.laden #kop, body.laden #inhoud, body.laden footer { visibility: hidden; }
+/* De animatie "verschijn" wacht tot het laden klaar is: pas als de class "laden" weg is, start ze. */
+body.laden .verschijn { animation: none; }
 body.laden::before {
   content: "Even laden…";
   position: fixed;
