@@ -1,0 +1,98 @@
+erDiagram
+  Gebruiker ||--o{ Toegang : krijgt
+  Rekening ||--|{ Toegang : "is van"
+  Gebruiker ||--o{ Vertrouwenspersoon : vertrouwt
+  Rekening ||--o{ Inkomst : ontvangt
+  Rekening ||--o{ VasteKost : betaalt
+  Rekening ||--o{ Uitgave : betaalt
+  Rekening ||--o{ Maandsaldo : "sluit af"
+  Gebruiker ||--o{ Uitgave : "voert in"
+  Categorie ||--o{ Uitgave : "deelt in"
+  Rekening ||--o{ Budget : "begrenst met"
+  Categorie ||--o{ Budget : "krijgt"
+  Categorie ||--o{ VasteKost : "deelt in"
+  Gebruiker |o--o{ Contactbericht : stuurt
+
+  Gebruiker {
+    int id PK
+    text voornaam
+    text naam
+    text email UK
+    text wachtwoord_hash
+    text weergave
+    text tekstgrootte
+    numeric alarm_bedrag
+    timestamptz aangemaakt_op
+  }
+  Rekening {
+    int id PK
+    text naam
+    numeric beginsaldo
+    text koppelcode UK
+    timestamptz aangemaakt_op
+  }
+  Toegang {
+    int gebruiker_id PK, FK
+    int rekening_id PK, FK
+    text rol
+    date sinds
+  }
+  Categorie {
+    int id PK
+    text naam UK
+    text soort
+  }
+  Vertrouwenspersoon {
+    int id PK
+    int gebruiker_id FK
+    text naam
+    text relatie
+    text telefoon
+    boolean mag_meekijken
+  }
+  Inkomst {
+    int id PK
+    int rekening_id FK
+    text omschrijving
+    numeric bedrag
+    date datum
+  }
+  VasteKost {
+    int id PK
+    int rekening_id FK
+    int categorie_id FK
+    text naam
+    numeric bedrag
+    text frequentie
+    boolean actief
+  }
+  Uitgave {
+    int id PK
+    int rekening_id FK
+    int gebruiker_id FK
+    int categorie_id FK
+    text omschrijving
+    numeric bedrag
+    date datum
+  }
+  Maandsaldo {
+    int rekening_id PK, FK
+    int jaar PK
+    int maand PK
+    numeric overschot
+  }
+  Budget {
+    int rekening_id PK, FK
+    int categorie_id PK, FK
+    numeric bedrag
+  }
+  Contactbericht {
+    int id PK
+    int gebruiker_id FK "mag leeg zijn"
+    text naam
+    text email
+    text onderwerp
+    text bericht
+    text status
+    date verstuurd_op
+  }

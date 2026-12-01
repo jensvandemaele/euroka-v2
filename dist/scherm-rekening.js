@@ -1,0 +1,101 @@
+"use strict";
+// scherm-rekening.ts
+// Scherm 6: de zichtrekening, een maand afsluiten en samen beheren met een koppelcode.
+function tekenRekening() {
+    if (rekeningId === null) {
+        return;
+    }
+    const huidigeRekeningId = rekeningId;
+    const rekening = gegevens.rekeningen.find((r) => r.id === huidigeRekeningId);
+    if (rekening === undefined) {
+        return;
+    }
+    element("rekening-naam").textContent = rekening.naam;
+    element("rekening-saldo").textContent = formatteerBedrag(berekenSaldo(gegevens, rekening.id));
+    element("rekening-code").textContent = rekening.koppelcode;
+    // Alleen maanden die voorbij zijn en nog niet afgesloten zijn, kan u afsluiten.
+    const afTeSluiten = maandenMetGegevens(gegevens, rekening.id, vandaag())
+        .filter((m) => magAfsluiten(gegevens, rekening.id, m, vandaag()).soort === "ok");
+    const opties = afTeSluiten.map((m) => [m, `${formatteerMaand(m)}: ${formatteerBedrag(berekenMaand(gegevens, rekening.id, m).nogTeBesteden)} over`]);
+    if (opties.length === 0) {
+        opties.push(["", "Er is geen maand om af te sluiten"]);
+    }
+    vulKeuzelijst("afsluit-maand", opties, opties[0][0]);
+    const lijst = element("lijst-maandsaldi");
+    lijst.replaceChildren();
+    const saldi = gegevens.maandsaldi
+        .filter((m) => m.rekeningId === rekening.id)
+        .sort((a, b) => (b.jaar * 100 + b.maand) - (a.jaar * 100 + a.maand));
+    if (saldi.length === 0) {
+        lijst.append(maak("p", "text-zacht", "U sloot nog geen maand af."));
+    }
+    for (const saldo of saldi) {
+        const rij = maak("div", "flex flex-wrap justify-between gap-x-3 gap-y-1 border-b border-rand pb-2", "");
+        rij.append(maak("span", "", formatteerMaand(`${saldo.jaar}-${tweeCijfers(saldo.maand)}`)));
+        rij.append(maak("span", "ml-auto font-bold", formatteerBedrag(saldo.overschot)));
+        lijst.append(rij);
+    }
+    const toegangLijst = element("lijst-toegang");
+    toegangLijst.replaceChildren();
+    for (const toegang of gegevens.toegangen.filter((t) => t.rekeningId === rekening.id)) {
+        const persoon = gegevens.gebruikers.find((g) => g.id === toegang.gebruikerId);
+        if (persoon !== undefined) {
+            const rij = maak("div", "flex flex-wrap justify-between gap-x-3 gap-y-1 border-b border-rand pb-2", "");
+            rij.append(maak("span", "", `${persoon.voornaam} ${persoon.naam}`));
+            rij.append(maak("span", "ml-auto font-bold", `${toegang.rol}, sinds ${formatteerDatum(toegang.sinds)}`));
+            toegangLijst.append(rij);
+        }
+    }
+}
+// Businessregel 4: het overschot van een voorbije maand gaat naar de zichtrekening.
+function sluitMaandAf() {
+    if (rekeningId === null) {
+        return;
+    }
+    const huidigeRekeningId = rekeningId;
+    const maand = leesVeld("afsluit-maand");
+    if (maand === "") {
+        toonFout("fout-afsluiten", "Er is geen maand om af te sluiten. Een maand moet eerst voorbij zijn.");
+        return;
+    }
+    const controle = magAfsluiten(gegevens, huidigeRekeningId, maand, vandaag());
+    if (controle.soort === "fout") {
+        toonFout("fout-afsluiten", controle.reden);
+        return;
+    }
+    toonFout("fout-afsluiten", "");
+    const overschot = berekenMaand(gegevens, huidigeRekeningId, maand).nogTeBesteden;
+    openDialoog(`${formatteerMaand(maand)} afsluiten?`, `Er bleef ${formatteerBedrag(overschot)} over. Dat bedrag komt op uw zichtrekening. Een afgesloten maand kan u niet opnieuw afsluiten.`, "", "Ja, afsluiten", () => {
+        const delen = maand.split("-");
+        gegevens.maandsaldi.push({
+            rekeningId: huidigeRekeningId,
+            jaar: Number(delen[0]),
+            maand: Number(delen[1]),
+            overschot: overschot,
+        });
+        bewaarEnTeken(`${formatteerMaand(maand)} is afgesloten. ${formatteerBedrag(overschot)} staat op uw zichtrekening.`);
+    });
+}
+// Businessregel 5: verbinden met de rekening van een partner via de koppelcode.
+function verbindMetRekening() {
+    if (aangemeldId === null) {
+        return;
+    }
+    const resultaat = zoekRekeningMetCode(gegevens, aangemeldId, leesVeld("koppel-code"));
+    if (resultaat.soort === "fout") {
+        toonFout("fout-koppelen", resultaat.reden);
+        focusOp("koppel-code");
+        return;
+    }
+    toonFout("fout-koppelen", "");
+    gegevens.toegangen.push({ gebruikerId: aangemeldId, rekeningId: resultaat.waarde, rol: "partner", sinds: vandaag() });
+    rekeningId = resultaat.waarde;
+    gekozenMaand = startMaand(gegevens, resultaat.waarde, vandaag());
+    vulVeld("koppel-code", "");
+    bewaarEnTeken("U bent verbonden. U ziet nu de gedeelde rekening.");
+}
+// Koppelt de twee formulieren van dit scherm.
+function koppelRekening() {
+    bijVerzenden("formulier-afsluiten", sluitMaandAf);
+    bijVerzenden("formulier-koppelen", verbindMetRekening);
+}

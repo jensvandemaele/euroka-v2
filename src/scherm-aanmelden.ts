@@ -1,0 +1,109 @@
+// scherm-aanmelden.ts
+// Scherm 1: aanmelden, een account maken en afmelden. Aanmelden is gesimuleerd.
+
+// Meldt een gebruiker aan en kiest zijn eerste rekening.
+function startSessie(gebruiker: Gebruiker): void {
+  aangemeldId = gebruiker.id;
+  bewaarSessie(gebruiker.id);
+  const rekeningen = rekeningenVan(gegevens, gebruiker.id);
+  rekeningId = rekeningen.length > 0 ? rekeningen[0].id : null;
+  gekozenMaand = rekeningId === null ? maandVan(vandaag()) : startMaand(gegevens, rekeningId, vandaag());
+  weergave = gebruiker.weergave;
+  bewaarWeergave(weergave);
+  pasWeergaveToe();
+  pasTekstgrootteToe(gebruiker.tekstgrootte);
+  toonAangemeld(true);
+  leegContactFormulier();
+  tekenAlles();
+  toonScherm("overzicht");
+}
+
+function meldAan(): void {
+  const email = leesVeld("aanmeld-email").toLowerCase();
+  const wachtwoord = leesVeld("aanmeld-wachtwoord");
+  const gebruiker = gegevens.gebruikers.find((g) => g.email.toLowerCase() === email);
+  if (gebruiker === undefined || wachtwoord !== TEST_WACHTWOORD) {
+    toonFout("fout-aanmelden", "Het e-mailadres of het testwachtwoord klopt niet. Het testwachtwoord is demo1234.");
+    focusOp("aanmeld-email");
+    return;
+  }
+  toonFout("fout-aanmelden", "");
+  vulVeld("aanmeld-wachtwoord", "");
+  startSessie(gebruiker);
+  toonMelding(`Welkom, ${gebruiker.voornaam}. U bent aangemeld.`, "goed");
+}
+
+function maakAccount(): void {
+  const voornaam = leesVeld("registreer-voornaam");
+  const naam = leesVeld("registreer-naam");
+  const email = leesVeld("registreer-email").toLowerCase();
+
+  const controles: [Controle, string][] = [
+    [controleerTekst(voornaam, "Vul uw voornaam in."), "registreer-voornaam"],
+    [controleerTekst(naam, "Vul uw familienaam in."), "registreer-naam"],
+    [controleerEmail(email, gegevens.gebruikers), "registreer-email"],
+  ];
+  for (const [controle, veld] of controles) {
+    if (controle.soort === "fout") {
+      toonFout("fout-registreren", controle.reden);
+      focusOp(veld);
+      return;
+    }
+  }
+  toonFout("fout-registreren", "");
+
+  // Zoals query 13: een account, een eigen zichtrekening en de toegang als eigenaar.
+  const gebruiker: Gebruiker = {
+    id: volgendId(gegevens.gebruikers.map((g) => g.id)),
+    voornaam: voornaam,
+    naam: naam,
+    email: email,
+    wachtwoordHash: "fictieve-hash-demo",
+    weergave: weergave,
+    tekstgrootte: "groot",
+    alarmBedrag: 250,
+    aangemaaktOp: vandaag(),
+  };
+  const nieuweRekeningId = volgendId(gegevens.rekeningen.map((r) => r.id));
+  const rekening: Rekening = {
+    id: nieuweRekeningId,
+    naam: `Zichtrekening ${voornaam}`,
+    beginsaldo: 0,
+    koppelcode: maakKoppelcode(nieuweRekeningId),
+    aangemaaktOp: vandaag(),
+  };
+  gegevens.gebruikers.push(gebruiker);
+  gegevens.rekeningen.push(rekening);
+  gegevens.toegangen.push({ gebruikerId: gebruiker.id, rekeningId: rekening.id, rol: "eigenaar", sinds: vandaag() });
+
+  vulVeld("registreer-voornaam", "");
+  vulVeld("registreer-naam", "");
+  vulVeld("registreer-email", "");
+  startSessie(gebruiker);
+  bewaarEnTeken(`Welkom, ${voornaam}. Uw account en uw zichtrekening zijn gemaakt.`);
+}
+
+function meldAf(): void {
+  aangemeldId = null;
+  rekeningId = null;
+  bewaarSessie(null);
+  pasTekstgrootteToe("normaal");
+  toonAangemeld(false);
+  leegContactFormulier();
+  tekenContact();
+  toonScherm("aanmelden");
+  toonMelding("U bent afgemeld.", "goed");
+}
+
+// Koppelt de formulieren en knoppen van dit scherm.
+function koppelAanmelden(): void {
+  bijVerzenden("formulier-aanmelden", meldAan);
+  bijVerzenden("formulier-registreren", maakAccount);
+  bijKlik("knop-afmelden", meldAf);
+  // Ook zonder account kan een bezoeker naar "Contact en hulp".
+  bijKlik("knop-naar-contact", () => {
+    verbergMelding();
+    toonScherm("contact");
+    focusOp("contact-naam");
+  });
+}

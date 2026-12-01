@@ -1,0 +1,18 @@
+{
+  "name": "euroka-v2",
+  "version": "1.0.0",
+  "description": "Budget-app voor alle leeftijden, met een seniorenweergave (praktijkopdracht Syntra West)",
+  "private": true,
+  "scripts": {
+    "bouw:css": "tailwindcss -i ./src/input.css -o ./dist/output.css --minify",
+    "bouw:ts": "tsc",
+    "bouw": "npm run bouw:ts && npm run bouw:css",
+    "kijk:css": "tailwindcss -i ./src/input.css -o ./dist/output.css --watch",
+    "kijk:ts": "tsc --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.0.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.6.0"
+  }
+}
