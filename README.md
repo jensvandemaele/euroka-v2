@@ -265,7 +265,7 @@ De map `dist` staat niet in de repository. GitHub bouwt ze zelf:
 
 1. Ga in de repository naar **Settings > Pages** en kies bij **Source** de optie **GitHub Actions**.
 2. Push naar `main`. De workflow `.github/workflows/publiceer.yml` voert `npm ci` en `npm run bouw` uit en zet de map `dist` online.
-3. Na een paar minuten staat de app op `https://<gebruikersnaam>.github.io/<repository>/`. Het verloop zie je onder het tabblad **Actions**.
+3. De app staat op **https://jensvandemaele.github.io/euroka-v2/**. Het verloop van een publicatie zie je onder het tabblad **Actions**.
 
 ## Kosten
 

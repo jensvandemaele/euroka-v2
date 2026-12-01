@@ -155,11 +155,11 @@ In TablePlus: maak de database `euroka`, open elk bestand in een query-tab en ki
 
 1. Kies in de repository onder **Settings > Pages** bij **Source** de optie **GitHub Actions** (één keer).
 2. Push naar `main`. De workflow `.github/workflows/publiceer.yml` installeert de pakketten, voert `npm run bouw` uit en zet de map `dist` online.
-3. De app staat daarna op `https://<gebruikersnaam>.github.io/<repository>/`.
+3. De app staat op **https://jensvandemaele.github.io/euroka-v2/**.
 
 `vite.config.js` zet `base` op `"./"`: alle paden in de gebouwde bestanden zijn relatief, dus de app werkt ook in een submap.
 
-> **Nog te doen.** Zet hier de publieke URL zodra de app online staat, en test de online versie (zie het testrapport).
+**Publieke URL:** https://jensvandemaele.github.io/euroka-v2/ (online sinds 1 december 2026, gepubliceerd door de werkstroom in GitHub Actions). De online versie moet nog getest worden op de toestellen van beide cursisten; zie het testrapport.
 
 ## 7. Gebruikte diensten en kosten
 
