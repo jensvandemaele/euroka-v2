@@ -12,6 +12,10 @@
   <meta name="description" content="Euroka is een eenvoudige budget-app voor alle leeftijden, met een seniorenweergave: zie in één cirkel wat vast is, wat u uitgaf en wat u nog kan besteden.">
   <link rel="icon" type="image/png" href="/img/euroka-icoon-rond.png">
   <link rel="apple-touch-icon" href="/img/euroka-icoon.png">
+  <!-- De lettertypes meteen laden (preload): dan verspringt de hero niet als het lettertype binnenkomt (CLS). -->
+  <link rel="preload" href="./fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/atkinson-hyperlegible-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./src/input.css">
 </head>
 <body>
@@ -39,7 +43,7 @@
         </div>
         <p class="mt-6 text-zacht"><strong class="text-papier">Schoolopdracht met fictieve gegevens.</strong> Wilt u de app gevuld zien? Maak een account met <strong class="text-papier">maria.declercq@voorbeeld.be</strong> en een eigen wachtwoord.</p>
       </div>
-      <img src="/img/home/telefoon.svg" alt="Het overzicht van Euroka op een smartphone: een cirkel in vier kleuren met in het midden wat u nog kan besteden." width="420" height="640" class="mx-auto w-64 sm:w-80 md:w-full md:max-w-sm">
+      <img src="/img/home/telefoon.svg" alt="Het overzicht van Euroka op een smartphone: een cirkel in vier kleuren met in het midden wat u nog kan besteden." width="420" height="640" fetchpriority="high" class="mx-auto w-64 sm:w-80 md:w-full md:max-w-sm">
     </section>
 
     <!-- 2. De lopende band, zoals op Finestar. Puur decoratie: voor schermlezers verborgen. -->
