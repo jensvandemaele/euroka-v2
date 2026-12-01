@@ -302,7 +302,8 @@ export function bouwKop(pagina: string): void {
   // Gsm (aangemeld): rij 1 = logo | hamburgerknop, daaronder het menu onder elkaar en dan de knoppen.
   const raster = maak("div", "mx-auto grid max-w-5xl grid-cols-[1fr_auto] items-center gap-x-4 px-4", "");
   const logo = maak("img", "h-14 w-auto", "");
-  logo.setAttribute("src", "img/euroka-liggend.png");
+  // Een kleine WebP-versie (3x zo scherp als nodig): 80 kB minder dan de grote PNG, sneller op gsm.
+  logo.setAttribute("src", "img/euroka-liggend.webp");
   logo.setAttribute("alt", "Euroka");
   logo.setAttribute("width", "658");
   logo.setAttribute("height", "240");
