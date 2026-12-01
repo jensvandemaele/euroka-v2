@@ -61,6 +61,16 @@ CREATE POLICY gebruiker_wijzigen ON gebruiker FOR UPDATE TO authenticated
 REVOKE UPDATE ON gebruiker FROM authenticated, anon;
 GRANT UPDATE (weergave, tekstgrootte, alarm_bedrag) ON gebruiker TO authenticated;
 
+-- ---------- Rechten per tabel ----------
+-- Een nieuw Supabase-project geeft de rollen van de app geen rechten op nieuwe tabellen.
+-- We geven precies wat de app nodig heeft; welke RIJEN iemand ziet, bepalen de regels hierboven
+-- en hieronder. anon = niet aangemeld, authenticated = aangemeld.
+GRANT SELECT ON gebruiker, rekening, toegang, categorie, vertrouwenspersoon, inkomst,
+  vaste_kost, uitgave, maandsaldo, budget, contactbericht TO authenticated;
+GRANT INSERT, UPDATE, DELETE ON vertrouwenspersoon, inkomst, vaste_kost, uitgave, budget TO authenticated;
+GRANT INSERT ON maandsaldo, contactbericht TO authenticated;
+GRANT INSERT ON contactbericht TO anon;
+
 -- rekening en toegang: alleen lezen. Een rekening maken of je verbinden gaat via de
 -- functies maak_account en verbind_met_rekening hieronder.
 CREATE POLICY rekening_lezen ON rekening FOR SELECT TO authenticated
