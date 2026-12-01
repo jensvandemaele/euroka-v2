@@ -54,7 +54,8 @@
    van de browser zelf ook een donkere kleur, met een lichte kalenderknop. */
 html { font-size: 16px; color-scheme: dark; }
 /* Tijdens het laden (body class="laden"): de pagina wacht op Supabase. In plaats van een halve pagina
-   met € 0,00 tonen we alleen "Even laden…". startPagina() in start.ts haalt de class weg. */
+   met € 0,00 blijft het scherm even donker. Duurt het langer dan 1 seconde, dan verschijnt zacht
+   "Even laden…" (animatie met vertraging). startPagina() in start.ts haalt de class weg. */
 body.laden #kop, body.laden #inhoud, body.laden footer { visibility: hidden; }
 body.laden::before {
   content: "Even laden…";
@@ -66,7 +67,10 @@ body.laden::before {
   font-size: 2rem;
   letter-spacing: 0.05em;
   color: var(--color-zacht);
+  opacity: 0;
+  animation: laadtekst 0.4s ease-out 1s forwards;
 }
+@keyframes laadtekst { to { opacity: 1; } }
 
 html.eenvoudig { font-size: 18px; }
 html.eenvoudig.tekst-groot { font-size: 20px; }
