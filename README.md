@@ -61,7 +61,7 @@ Nodig: Node.js 20 of hoger.
 | `npm run bouw` | kijkt na met TypeScript en bundelt daarna alles in de map `dist` |
 | `npm run voorbeeld` | toont de gebouwde map `dist` op `http://localhost:4173` |
 
-**Aanmelden in de demo:** `maria.declercq@voorbeeld.be` of `roger.vanhoutte@voorbeeld.be`, testwachtwoord `demo1234`.
+**Aanmelden:** maak een account met `maria.declercq@voorbeeld.be` of `roger.vanhoutte@voorbeeld.be` en een eigen wachtwoord om de voorbeeldgegevens te zien, of met een ander e-mailadres voor een lege rekening.
 
 ## Mappen en bestanden
 
@@ -72,7 +72,9 @@ Nodig: Node.js 20 of hoger.
 | `public/img/` | Het logo van Euroka. Vite kopieert de map `public` ongewijzigd naar `dist` |
 | `src/input.css` | Tailwind, de kleuren en de lettertypes (`@font-face` naar de map `fonts`) |
 | `src/types.ts` | Eén type per tabel van de database |
-| `src/data.ts` | Testgegevens, laden en bewaren in `localStorage`, nakijken met type guards |
+| `src/data.ts` | Type guards die de gegevens nakijken, en de voorkeuren in `localStorage` |
+| `src/database.ts` | Alles wat met Supabase praat: aanmelden, laden, bewaren |
+| `src/supabase.ts`, `src/config.ts` | De verbinding met Supabase; het adres en de publieke sleutel |
 | `src/logica.ts` | Berekeningen, validatie en businessregels (raakt de pagina niet aan) |
 | `src/ui.ts` | Wat alle pagina's delen: de toestand van de app, hulpfuncties, de kop met het menu (`bouwKop`), het bevestigingsscherm (`bouwDialoog`), de twee weergaven, naar een andere pagina gaan (`gaNaar`) en van maand wisselen |
 | `src/scherm-aanmelden.ts` | Aanmelden en account maken |
@@ -81,7 +83,7 @@ Nodig: Node.js 20 of hoger.
 | `src/scherm-uitgaven.ts` | Uitgaven (zoeken, filteren, de drie waarschuwingen) en vaste kosten |
 | `src/scherm-budgetten.ts` | Budgetten |
 | `src/scherm-rekening.ts` | Zichtrekening, maand afsluiten, samen beheren |
-| `src/scherm-instellingen.ts` | Vertrouwenspersoon, voorkeuren, testgegevens terugzetten |
+| `src/scherm-instellingen.ts` | Vertrouwenspersoon en voorkeuren |
 | `src/scherm-contact.ts` | Contact en hulp |
 | `src/start.ts` | `startPagina`: wat elke pagina doet bij het laden (aanmelding nakijken, keuze terughalen, kop bouwen, scherm tekenen) |
 | `vite.config.js` | De instellingen van Vite: relatieve paden en de Tailwind-plugin |
@@ -100,7 +102,8 @@ Nodig: Node.js 20 of hoger.
 | Tailwind CSS v4 | Snel een consistente, responsieve stijl zonder eigen CSS-bestanden vol regels | De Tailwind-plugin van Vite leest `index.html` en `src/` en maakt de CSS |
 | TypeScript | Fouten vinden vóór de browser ze toont; types die de database volgen | `tsc` kijkt alleen na (`npm run controleer`); Vite zet de `.ts`-bestanden om naar JavaScript |
 | Vite | Bundelt de CSS en de JavaScript, verder niets | Leest `index.html`, volgt `src/start.ts` en `src/input.css`, en schrijft één CSS- en één JavaScript-bestand naar `dist` |
-| `localStorage` | Gegevens blijven bewaard zonder backend | `data.ts` leest en schrijft JSON |
+| Supabase | Online database met aanmelden en beveiliging per rij | `database.ts` laadt en bewaart; zie de sectie over Supabase |
+| `localStorage` | Onthoudt de weergave en de gekozen rekening en maand tussen twee pagina's | `data.ts` |
 | PostgreSQL | De echte relationele database, los van de frontend | De types in `types.ts` volgen de tabellen |
 
 Er is geen framework. Vite dient alleen om de CSS en de JavaScript te bundelen: geen extra plugins behalve die van Tailwind, geen omgevingsvariabelen en geen import van afbeeldingen of CSS in de code.
@@ -120,12 +123,37 @@ Geen enkel bestand importeert een bestand dat hoger in die rij staat, dus er zij
 Drie dingen volgen uit de opsplitsing:
 
 - **De kop staat één keer in de code.** Zonder framework kan je een stuk HTML niet delen tussen pagina's. Daarom is de kop in elk HTML-bestand een leeg `<header id="kop">`, en bouwt `bouwKop()` in `ui.ts` er het logo, de knoppen en het menu in. Hetzelfde geldt voor het bevestigingsscherm (`bouwDialoog`). Een menuknop toevoegen is één regel in de lijst `MENU`.
-- **Wat moet blijven, staat in `localStorage`.** Bij een klik in het menu laadt de browser een nieuwe pagina en begint het script opnieuw; variabelen zijn dan weg. Wie aangemeld is, welke rekening en maand gekozen zijn, en de melding voor de volgende pagina ("Welkom, Maria") bewaart `data.ts` daarom in `localStorage` (`bewaarSessie`, `bewaarKeuze`, `bewaarMelding`). `startPagina` haalt ze bij het laden terug.
+- **Wat moet blijven, staat in Supabase of in `localStorage`.** Bij een klik in het menu laadt de browser een nieuwe pagina en begint het script opnieuw; variabelen zijn dan weg. De gegevens komen opnieuw uit Supabase, de aanmelding onthoudt de bibliotheek van Supabase, en de gekozen rekening en maand staan in `localStorage`.
 - **Elke pagina kijkt zelf na of je aangemeld bent.** Zonder aanmelding stuurt `startPagina` je naar `index.html`; alleen het aanmeldscherm en het contactscherm zijn vrij (businessregel 5).
 
 Binnen één pagina delen de bestanden hun toestand via het object `toestand` in `ui.ts`: een bestand mag een geïmporteerde variabele niet opnieuw toewijzen, maar een eigenschap van een geïmporteerd object wel. In `toestand.tekenPagina` staat de tekenfunctie van de open pagina, zodat `bewaarEnTeken()` na elke wijziging het juiste scherm opnieuw tekent.
 
 Buiten `import` en `export` gebruikt de code alleen TypeScript uit hoofdstuk 1 tot 10 van de cursus, en SQL uit hoofdstuk 1 tot 9.
+
+## Supabase: de online database
+
+De app bewaart haar gegevens in een PostgreSQL-database bij Supabase. De browser praat rechtstreeks met Supabase; er is geen eigen server.
+
+| Onderdeel | Wat het doet | Waar |
+|---|---|---|
+| Supabase Auth | Bewaart e-mailadres en wachtwoord (als hash) en meldt aan en af | `src/database.ts` |
+| Tabellen | Dezelfde elf tabellen als de lokale database; `gebruiker` heeft `auth_id` in plaats van `wachtwoord_hash` | `database/supabase/01_structuur.sql` |
+| Row Level Security | Elke gebruiker leest en schrijft alleen de rekeningen waartoe hij toegang heeft | `database/supabase/02_beveiliging.sql` |
+| Twee functies | `maak_account` (gebruiker, rekening en toegang maken) en `verbind_met_rekening` (koppelcode nakijken) | `database/supabase/02_beveiliging.sql` |
+| Voorbeeldgegevens | Dezelfde personen als lokaal, zonder account | `database/supabase/03_testgegevens.sql` |
+
+**Opzetten (één keer):**
+
+1. Maak een project op supabase.com.
+2. Zet onder Authentication > Sign In / Providers > Email de optie **Confirm email** uit.
+3. Voer in de SQL Editor de drie scripts uit, in volgorde: `01_structuur.sql`, `02_beveiliging.sql`, `03_testgegevens.sql`.
+4. Zet het projectadres en de publishable key in `src/config.ts`. De publishable key mag publiek zijn; de secret key komt nooit in de code.
+
+**De app met gevulde schermen zien:** maak in de app een account met `maria.declercq@voorbeeld.be` of `roger.vanhoutte@voorbeeld.be` en een eigen wachtwoord. De database koppelt het account dan aan de voorbeeldpersoon.
+
+**Hoe de app ermee werkt:** bij het openen van een pagina haalt `laadGegevens` alle rijen op die de gebruiker mag zien. De schermen werken daarna zoals voordien op het object `gegevens` in het geheugen. `bewaarGegevens` vergelijkt dat object met wat er in de database staat en stuurt alleen de verschillen. Mislukt het bewaren, dan worden de gegevens teruggezet en ziet de gebruiker waarom.
+
+**Buiten de leerstof (toegelaten door de docent, alleen voor Vite en Supabase):** `import`/`export`, `async`/`await` en `Promise` in `src/database.ts` en in de functies die erop wachten, de bibliotheek `@supabase/supabase-js`, en in SQL: Row Level Security, `CREATE POLICY`, `CREATE FUNCTION` (plpgsql), `GRANT`/`REVOKE` en het type `uuid`. De lokale scripts in `database/` blijven binnen hoofdstuk 9.
 
 ## De database
 
@@ -142,7 +170,7 @@ Het ERD staat als afbeelding in `docs/erd.png`. De bron is `database/erd.mmd` (M
 
 ### Hoe frontend en database later kunnen samenwerken
 
-Nu werkt de frontend met een kopie van de testgegevens in `localStorage`. Later kan een backend (bijvoorbeeld Express met Prisma) de functies `laadGegevens` en `bewaarGegevens` in `data.ts` vervangen door aanvragen naar een API. De rest van de frontend hoeft daarvoor niet te veranderen, omdat de types dezelfde vorm hebben als de tabellen.
+De frontend werkt met de online database bij Supabase (zie hierboven). De scripts in `database/` zijn dezelfde database voor een lokale PostgreSQL, binnen de leerstof van hoofdstuk 9.
 
 ## Controle tegen de leerstof
 
@@ -190,7 +218,7 @@ De cursus werkt in de terminal, niet in een webpagina. Deze onderdelen staan in 
 | Onderdeel | Waarvoor | Waar |
 |---|---|---|
 | De DOM: `document.getElementById`, `createElement`, `append`, `replaceChildren`, `textContent`, `classList`, `setAttribute`, `removeAttribute`, `style`, `addEventListener`, `preventDefault`, `value`, `focus` | de pagina lezen, tekenen en op klikken reageren | in `src/ui.ts`, de bestanden `src/scherm-….ts` en `src/start.ts`; nooit in `logica.ts` of `data.ts` |
-| `localStorage.getItem`, `setItem`, `removeItem` | gegevens bewaren zonder backend, en onthouden wie aangemeld is en wat gekozen is tussen twee pagina's | alleen in `src/data.ts` |
+| `localStorage.getItem`, `setItem`, `removeItem` | onthouden welke weergave, rekening en maand gekozen zijn tussen twee pagina's | alleen in `src/data.ts` |
 | `Number(tekst)` en `Number.isNaN` | van een tekst een getal maken: een ingetikt bedrag, een nummer uit een keuzelijst, de dag en maand uit een datum | `src/logica.ts`, de schermbestanden en één keer in `src/data.ts` |
 | `new Date()` met `getFullYear`, `getMonth`, `getDate` | de datum van vandaag | alleen in de functie `vandaag` in `src/logica.ts` |
 
@@ -202,7 +230,7 @@ De cursus werkt in de terminal, niet in een webpagina. Deze onderdelen staan in 
 2. **"Klopt dit?"-controle.** Bij een uitgave boven het eigen alarmbedrag vraagt de app om bevestiging en toont ze het nummer van de vertrouwenspersoon (`isGrootBedrag`, query 10).
 3. **Nog te besteden.** Inkomsten min vaste kosten min uitgaven. Komt een maand door een nieuwe uitgave in het rood, dan waarschuwt de app eerst (`berekenMaand`, query 8).
 4. **Maand afsluiten.** Het overschot van een voorbije maand gaat één keer naar de zichtrekening (`magAfsluiten`, query 15).
-5. **Toegang.** Een gebruiker ziet alleen rekeningen waartoe hij toegang heeft. Verbinden kan alleen met een bestaande koppelcode, en niet twee keer (`zoekRekeningMetCode`, query 14).
+5. **Toegang.** Een gebruiker ziet alleen rekeningen waartoe hij toegang heeft: de database dwingt dat af met Row Level Security. Verbinden kan alleen met een bestaande koppelcode, en niet twee keer (functie `verbind_met_rekening`, query 14).
 6. **Budgetbewaking.** Per rekening kan er één budget per maand zijn voor elke soort uitgave (boodschappen, kleding, …) en voor elke soort vaste kost (huur, huislening, autolening, gas en elektriciteit, water, telefoon en internet, verzekeringen, belastingen, ziekenfonds, abonnementen, andere vaste kosten). Bij een soort uitgave tellen de uitgaven van de maand; bij een soort vaste kost tellen de vaste kosten van die soort die nog lopen. Is minder dan 80 % gebruikt, dan is het budget in orde; vanaf 80 % is het "bijna op"; vanaf 100 % is het "overschreden". De toestand staat altijd in woorden, niet alleen in kleur. Na het bewaren van een uitgave zegt de app het erbij als het budget bijna op is (`bepaalToestand`, `budgettenVanMaand`, `vasteKostenInCategorie`, `budgetWaarschuwing`, query 18 en 24).
 7. **Controle bij invoer.** Komt een nieuwe of gewijzigde uitgave boven het budget van haar soort, dan vraagt de app eerst om bevestiging en toont ze het bedrag erboven. Exact het budget bereiken mag zonder vraag (`bedragBovenBudget`, query 19).
 
@@ -223,7 +251,7 @@ De frontend kijkt deze regels na. In een echte toepassing doet de backend dat.
 
 ## Beperkingen
 
-- Aanmelden is gesimuleerd: elk account werkt met hetzelfde testwachtwoord. Dit is geen echte beveiliging.
+- Aanmelden gebeurt met Supabase Auth. Bevestiging per e-mail staat uit, zodat de voorbeeldadressen werken; in een echte app zou dat aan staan.
 - De gegevens staan alleen in de browser waarin u werkt. Een andere browser of een ander toestel begint opnieuw met de testgegevens.
 - "Mag meekijken" bij de vertrouwenspersoon wordt bewaard, maar er is nog geen apart scherm waar die persoon kan meekijken.
 - De testgegevens zijn van oktober en november 2026. Het overzicht opent daarom met de nieuwste maand waarin iets ingevoerd is (november 2026). Met "Volgende maand" gaat u naar de maand van vandaag.
@@ -254,4 +282,4 @@ Totaal: € 0.
 
 ## Tests
 
-Het volledige testrapport staat in `docs/03-testrapport.md`: 120 functionele tests in de browser, 144 metingen voor de responsiviteit (zes breedtes, twee weergaven) en de 25 query's op PostgreSQL 16. Daar staat ook wat jullie zelf nog moeten testen op jullie eigen computers en in een tweede browser.
+Het volledige testrapport staat in `docs/03-testrapport.md`: 126 functionele tests in de browser, 144 metingen voor de responsiviteit (zes breedtes, twee weergaven), 33 tests van de beveiliging per rij en de 25 query's op PostgreSQL 16.

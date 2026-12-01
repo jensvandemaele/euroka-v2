@@ -1,51 +1,56 @@
 // scherm-aanmelden.ts
-// Het aanmeldscherm (index.html): aanmelden en een account maken. Aanmelden is gesimuleerd.
+// Het aanmeldscherm (index.html): aanmelden en een account maken bij Supabase Auth.
+// Het wachtwoord gaat rechtstreeks naar Supabase; de app bewaart het nergens.
 
-import type { Controle, Gebruiker, Rekening } from "./types";
-import { bewaarGegevens, bewaarKeuze, bewaarMelding, bewaarSessie, bewaarWeergave, TEST_WACHTWOORD } from "./data";
-import {
-  controleerEmail, controleerTekst, maakKoppelcode, maandVan, rekeningenVan, startMaand, vandaag, volgendId,
-} from "./logica";
-import { bijVerzenden, focusOp, gaNaar, leesVeld, toestand, toonFout, vulVeld } from "./ui";
+import type { Controle } from "./types";
+import { bewaarKeuze, bewaarMelding } from "./data";
+import { meldAanMetWachtwoord, registreer } from "./database";
+import { controleerEmailVorm, controleerTekst, controleerWachtwoord } from "./logica";
+import { bijVerzenden, focusOp, gaNaar, leesVeld, toonFout, toonMelding, vulVeld } from "./ui";
 
-// Meldt een gebruiker aan: onthoudt wie het is, kiest zijn eerste rekening en de maand
-// waarmee het overzicht opent, zet de welkomstmelding klaar en gaat naar het overzicht.
-function startSessie(gebruiker: Gebruiker, welkom: string): void {
-  bewaarSessie(gebruiker.id);
-  bewaarWeergave(gebruiker.weergave);
-  const rekeningen = rekeningenVan(toestand.gegevens, gebruiker.id);
-  if (rekeningen.length > 0) {
-    bewaarKeuze(rekeningen[0].id, startMaand(toestand.gegevens, rekeningen[0].id, vandaag()));
-  } else {
-    bewaarKeuze(null, maandVan(vandaag()));
-  }
-  bewaarMelding(welkom);
+// Na het aanmelden: de keuze van rekening en maand leegmaken (de volgende pagina kiest de
+// eerste rekening en de nieuwste maand), de melding klaarzetten en naar het overzicht gaan.
+function naarOverzicht(melding: string): void {
+  bewaarKeuze(null, "");
+  bewaarMelding(melding);
   gaNaar("overzicht");
 }
 
-function meldAan(): void {
+async function meldAan(): Promise<void> {
   const email = leesVeld("aanmeld-email").toLowerCase();
   const wachtwoord = leesVeld("aanmeld-wachtwoord");
-  const gebruiker = toestand.gegevens.gebruikers.find((g) => g.email.toLowerCase() === email);
-  if (gebruiker === undefined || wachtwoord !== TEST_WACHTWOORD) {
-    toonFout("fout-aanmelden", "Het e-mailadres of het testwachtwoord klopt niet. Het testwachtwoord is demo1234.");
+  const emailControle = controleerEmailVorm(email);
+  if (emailControle.soort === "fout") {
+    toonFout("fout-aanmelden", emailControle.reden);
     focusOp("aanmeld-email");
     return;
   }
   toonFout("fout-aanmelden", "");
+  toonMelding("Even geduld: u wordt aangemeld.", "goed");
+  const resultaat = await meldAanMetWachtwoord(email, wachtwoord);
+  if (resultaat.soort === "fout") {
+    toonMelding(resultaat.reden, "fout");
+    toonFout("fout-aanmelden", resultaat.reden);
+    focusOp("aanmeld-email");
+    return;
+  }
   vulVeld("aanmeld-wachtwoord", "");
-  startSessie(gebruiker, `Welkom, ${gebruiker.voornaam}. U bent aangemeld.`);
+  naarOverzicht("Welkom. U bent aangemeld.");
 }
 
-function maakAccount(): void {
+// Maakt een account bij Supabase Auth. De database maakt daarna de gebruiker, een eigen
+// zichtrekening en de toegang als eigenaar (de functie maak_account, zoals query 13).
+async function maakAccount(): Promise<void> {
   const voornaam = leesVeld("registreer-voornaam");
   const naam = leesVeld("registreer-naam");
   const email = leesVeld("registreer-email").toLowerCase();
+  const wachtwoord = leesVeld("registreer-wachtwoord");
 
   const controles: [Controle, string][] = [
     [controleerTekst(voornaam, "Vul uw voornaam in."), "registreer-voornaam"],
     [controleerTekst(naam, "Vul uw familienaam in."), "registreer-naam"],
-    [controleerEmail(email, toestand.gegevens.gebruikers), "registreer-email"],
+    [controleerEmailVorm(email), "registreer-email"],
+    [controleerWachtwoord(wachtwoord), "registreer-wachtwoord"],
   ];
   for (const [controle, veld] of controles) {
     if (controle.soort === "fout") {
@@ -55,38 +60,15 @@ function maakAccount(): void {
     }
   }
   toonFout("fout-registreren", "");
-
-  // Zoals query 13: een account, een eigen zichtrekening en de toegang als eigenaar.
-  const gebruiker: Gebruiker = {
-    id: volgendId(toestand.gegevens.gebruikers.map((g) => g.id)),
-    voornaam: voornaam,
-    naam: naam,
-    email: email,
-    wachtwoordHash: "fictieve-hash-demo",
-    weergave: toestand.weergave,
-    tekstgrootte: "groot",
-    alarmBedrag: 250,
-    aangemaaktOp: vandaag(),
-  };
-  const nieuweRekeningId = volgendId(toestand.gegevens.rekeningen.map((r) => r.id));
-  const rekening: Rekening = {
-    id: nieuweRekeningId,
-    naam: `Zichtrekening ${voornaam}`,
-    beginsaldo: 0,
-    koppelcode: maakKoppelcode(nieuweRekeningId),
-    aangemaaktOp: vandaag(),
-  };
-  toestand.gegevens.gebruikers.push(gebruiker);
-  toestand.gegevens.rekeningen.push(rekening);
-  toestand.gegevens.toegangen.push({ gebruikerId: gebruiker.id, rekeningId: rekening.id, rol: "eigenaar", sinds: vandaag() });
-
-  // Eerst bewaren: de volgende pagina leest de gegevens opnieuw uit localStorage.
-  const resultaat = bewaarGegevens(toestand.gegevens);
+  toonMelding("Even geduld: uw account wordt gemaakt.", "goed");
+  const resultaat = await registreer(email, wachtwoord, voornaam, naam);
   if (resultaat.soort === "fout") {
+    toonMelding(resultaat.reden, "fout");
     toonFout("fout-registreren", resultaat.reden);
     return;
   }
-  startSessie(gebruiker, `Welkom, ${voornaam}. Uw account en uw zichtrekening zijn gemaakt.`);
+  vulVeld("registreer-wachtwoord", "");
+  naarOverzicht(`Welkom, ${voornaam}. Uw account en uw zichtrekening zijn gemaakt.`);
 }
 
 // Koppelt de twee formulieren van dit scherm.

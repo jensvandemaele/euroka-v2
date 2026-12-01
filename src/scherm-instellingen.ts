@@ -1,12 +1,11 @@
 // scherm-instellingen.ts
-// Scherm 7: de vertrouwenspersoon, de voorkeuren en de testgegevens terugzetten.
+// Scherm 7: de vertrouwenspersoon en de voorkeuren.
 
 import type { Controle, Gebruiker, Vertrouwenspersoon } from "./types";
-import { bewaarGegevens, maakTestgegevens } from "./data";
 import { controleerTekst, leesBedrag, volgendId } from "./logica";
 import {
   bewaarEnTeken, bijKlik, bijVerzenden, element, focusOp, huidigeGebruiker, leesVeld, maak, maakRij,
-  meldAf, openDialoog, pasTekstgrootteToe, toestand, toon, toonFout, toonMelding, vulVeld,
+  openDialoog, pasTekstgrootteToe, toestand, toon, toonFout, vulVeld,
 } from "./ui";
 
 // Bij wijzigen onthouden we welke rij in het formulier staat. null betekent: een nieuwe rij.
@@ -125,24 +124,9 @@ function bewaarVoorkeuren(): void {
   bewaarEnTeken("Uw voorkeuren zijn bewaard.");
 }
 
-function zetTestgegevensTerug(): void {
-  openDialoog("Testgegevens terugzetten?",
-    "Alles wat u zelf toevoegde of wijzigde, verdwijnt. U wordt afgemeld.",
-    "", "Ja, terugzetten", () => {
-      toestand.gegevens = maakTestgegevens();
-      const resultaat = bewaarGegevens(toestand.gegevens);
-      if (resultaat.soort === "fout") {
-        toonMelding(resultaat.reden, "fout");
-        return;
-      }
-      meldAf("De testgegevens zijn teruggezet. U bent afgemeld.");
-    });
-}
-
 // Koppelt de formulieren en knoppen van dit scherm.
 export function koppelInstellingen(): void {
   bijVerzenden("formulier-vertrouwen", verwerkVertrouwenFormulier);
   bijVerzenden("formulier-instellingen", bewaarVoorkeuren);
   bijKlik("vertrouwen-annuleer", leegVertrouwenFormulier);
-  bijKlik("knop-terugzetten", zetTestgegevensTerug);
 }

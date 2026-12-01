@@ -2,13 +2,14 @@
 // Scherm 6: de zichtrekening, een maand afsluiten en samen beheren met een koppelcode.
 
 import { bewaarKeuze } from "./data";
+import { laadGegevens, verbindMetCode } from "./database";
 import {
-  berekenMaand, berekenSaldo, formatteerBedrag, formatteerDatum, formatteerMaand, maandenMetGegevens,
-  magAfsluiten, startMaand, tweeCijfers, vandaag, zoekRekeningMetCode,
+  berekenMaand, berekenSaldo, controleerTekst, formatteerBedrag, formatteerDatum, formatteerMaand,
+  maandenMetGegevens, magAfsluiten, startMaand, tweeCijfers, vandaag,
 } from "./logica";
 import {
-  bewaarEnTeken, bijVerzenden, element, focusOp, leesVeld, maak, openDialoog, toestand, toonFout,
-  vulKeuzelijst, vulVeld,
+  bewaarEnTeken, bijVerzenden, element, focusOp, leesVeld, maak, openDialoog, tekenKop, toestand, toonFout,
+  toonMelding, vulKeuzelijst, vulVeld,
 } from "./ui";
 
 export function tekenRekening(): void {
@@ -95,23 +96,36 @@ function sluitMaandAf(): void {
 }
 
 // Businessregel 5: verbinden met de rekening van een partner via de koppelcode.
-function verbindMetRekening(): void {
-  if (toestand.aangemeldId === null) {
+// De database kijkt de code na (de functie verbind_met_rekening): de app zelf kan een
+// rekening pas lezen als de gebruiker er toegang toe heeft. Daarna laden we alles opnieuw.
+async function verbindMetRekening(): Promise<void> {
+  const code = leesVeld("koppel-code");
+  const ingevuld = controleerTekst(code, "Vul de koppelcode in die u van uw partner kreeg.");
+  if (ingevuld.soort === "fout") {
+    toonFout("fout-koppelen", ingevuld.reden);
+    focusOp("koppel-code");
     return;
   }
-  const resultaat = zoekRekeningMetCode(toestand.gegevens, toestand.aangemeldId, leesVeld("koppel-code"));
+  const resultaat = await verbindMetCode(code);
   if (resultaat.soort === "fout") {
     toonFout("fout-koppelen", resultaat.reden);
     focusOp("koppel-code");
     return;
   }
   toonFout("fout-koppelen", "");
-  toestand.gegevens.toegangen.push({ gebruikerId: toestand.aangemeldId, rekeningId: resultaat.waarde, rol: "partner", sinds: vandaag() });
+  const geladen = await laadGegevens();
+  if (geladen.soort === "fout") {
+    toonMelding(geladen.reden, "fout");
+    return;
+  }
+  toestand.gegevens = geladen.gegevens;
   toestand.rekeningId = resultaat.waarde;
   toestand.gekozenMaand = startMaand(toestand.gegevens, resultaat.waarde, vandaag());
   bewaarKeuze(toestand.rekeningId, toestand.gekozenMaand);
   vulVeld("koppel-code", "");
-  bewaarEnTeken("U bent verbonden. U ziet nu de gedeelde rekening.");
+  tekenKop();
+  tekenRekening();
+  toonMelding("U bent verbonden. U ziet nu de gedeelde rekening.", "goed");
 }
 
 // Koppelt de twee formulieren van dit scherm.

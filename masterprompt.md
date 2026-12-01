@@ -1,5 +1,7 @@
 # Masterprompt: budget-app "Euroka"
 
+> **Stand van zaken:** deze prompt beschrijft de eerste versie (gegevens in `localStorage`, gesimuleerd aanmelden). Sindsdien is de app op vraag van de docent omgebouwd naar Vite, een HTML-bestand per pagina en Supabase. De huidige opbouw staat in `README.md` en `docs/02-technische-documentatie.md`.
+
 Plak alles hieronder in één keer in de AI waarmee je de app bouwt. Voeg de vier bestanden toe: `01_structuur.sql`, `02_testgegevens.sql`, `03_queries.sql` en `erd.mmd`.
 
 ---

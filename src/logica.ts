@@ -161,7 +161,17 @@ export function controleerEmailVorm(email: string): Controle {
   return { soort: "ok" };
 }
 
-// Voor een nieuw account: het e-mailadres heeft de juiste vorm en is nog niet in gebruik.
+// Een nieuw wachtwoord telt minstens acht tekens (dezelfde grens als in Supabase Auth).
+export const MIN_WACHTWOORD = 8;
+
+export function controleerWachtwoord(wachtwoord: string): Controle {
+  if (wachtwoord.length < MIN_WACHTWOORD) {
+    return { soort: "fout", reden: `Kies een wachtwoord van minstens ${MIN_WACHTWOORD} tekens.` };
+  }
+  return { soort: "ok" };
+}
+
+// Het e-mailadres heeft de juiste vorm en hoort nog niet bij een gebruiker in de lijst.
 export function controleerEmail(email: string, gebruikers: Gebruiker[]): Controle {
   const schoon = email.trim().toLowerCase();
   const vorm = controleerEmailVorm(schoon);
@@ -361,23 +371,6 @@ export function rekeningenVan(gegevens: Gegevens, gebruikerId: number): Rekening
 // Heeft deze gebruiker toegang tot deze rekening?
 export function heeftToegang(gegevens: Gegevens, gebruikerId: number, rekeningId: number): boolean {
   return gegevens.toegangen.some((t) => t.gebruikerId === gebruikerId && t.rekeningId === rekeningId);
-}
-
-// Verbinden met een rekening kan alleen met een bestaande koppelcode, en niet twee keer.
-// Geeft het nummer van de rekening terug als het mag.
-export function zoekRekeningMetCode(gegevens: Gegevens, gebruikerId: number, code: string): GetalResultaat {
-  const schoon = code.trim().toUpperCase();
-  if (schoon === "") {
-    return { soort: "fout", reden: "Vul de koppelcode in die u van uw partner kreeg." };
-  }
-  const rekening = gegevens.rekeningen.find((r) => r.koppelcode === schoon);
-  if (rekening === undefined) {
-    return { soort: "fout", reden: "Deze koppelcode bestaat niet. Kijk de code na en probeer opnieuw." };
-  }
-  if (heeftToegang(gegevens, gebruikerId, rekening.id)) {
-    return { soort: "fout", reden: "U bent al verbonden met deze rekening." };
-  }
-  return { soort: "ok", waarde: rekening.id };
 }
 
 // ---------- Businessregel 6: budgetbewaking ----------

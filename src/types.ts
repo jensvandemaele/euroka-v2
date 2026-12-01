@@ -15,8 +15,10 @@ export interface Gebruiker {
   id: number;
   voornaam: string;
   naam: string;
+  // Het account bij Supabase Auth waarbij deze gebruiker hoort; null bij een
+  // voorbeeldpersoon uit de testgegevens die nog geen account heeft.
+  authId: string | null;
   email: string;
-  wachtwoordHash: string;
   weergave: Weergave;
   tekstgrootte: Tekstgrootte;
   alarmBedrag: number;

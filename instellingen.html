@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="nl-BE" id="pagina">
-<!-- De vertrouwenspersoon, de voorkeuren en de testgegevens.
+<!-- De vertrouwenspersoon en de voorkeuren.
      De kop met het menu en het bevestigingsscherm worden opgebouwd door src/ui.ts (bouwKop en
      bouwDialoog), zodat ze niet in elk HTML-bestand herhaald staan.
      Het scherm zelf wordt getekend door src/scherm-instellingen.ts; src/pagina-instellingen.ts start de pagina. -->
@@ -60,7 +60,7 @@
         </div>
 
         <div class="flex flex-col gap-6">
-          <!-- Rechts de voorkeuren (bewaarVoorkeuren): tekstgrootte, alleen in de seniorenweergave, en het alarmbedrag. Daaronder de testgegevens terugzetten. -->
+          <!-- Rechts de voorkeuren (bewaarVoorkeuren): tekstgrootte, alleen in de seniorenweergave, en het alarmbedrag.  -->
           <form id="formulier-instellingen" class="kaart" novalidate>
             <h2 class="kop-klein">Uw voorkeuren</h2>
             <div class="alleen-eenvoudig mt-4">
@@ -78,11 +78,6 @@
             <p id="fout-instellingen" class="foutregel hidden" role="alert"></p>
             <button type="submit" class="knop mt-5 w-full">Voorkeuren bewaren</button>
           </form>
-          <div class="kaart">
-            <h2 class="kop-klein">Testgegevens</h2>
-            <p class="mt-2 text-zacht">Zet alles terug zoals bij de start van de demo. Wat u zelf toevoegde, verdwijnt.</p>
-            <button type="button" class="knop-gevaar mt-5 w-full" id="knop-terugzetten">Testgegevens terugzetten</button>
-          </div>
         </div>
       </div>
     </section>
@@ -92,7 +87,7 @@
   <div id="dialoog" class="fixed inset-0 z-10 hidden items-center justify-center bg-black/80 p-4"></div>
 
   <footer class="mx-auto max-w-5xl px-4 pb-10 text-zacht">
-    <p>Euroka is een demo met fictieve gegevens. Niets wordt naar een server gestuurd: alles blijft in deze browser.</p>
+    <p>Euroka is een schoolopdracht met fictieve gegevens. Uw gegevens staan in een online database (Supabase); alleen u en wie een rekening met u deelt, kan ze zien.</p>
   </footer>
 
   <!-- Het startbestand van deze pagina. Vite bundelt het met alles wat het importeert. -->

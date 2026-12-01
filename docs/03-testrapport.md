@@ -6,12 +6,15 @@ Duo 3 (Jens en Afaf), Syntra West, Full Stack Development.
 
 | Testreeks | Resultaat | Waar en hoe uitgevoerd |
 |---|---|---|
-| Functionele tests van de frontend | 120 van 120 geslaagd | Chromium 158 (headless, Linux), automatisch met Playwright, 1 december 2026 |
+| Functionele tests van de frontend | 126 van 126 geslaagd | Chromium 158 (headless, Linux), automatisch met Playwright, 1 december 2026. **Met een nagemaakte Supabase**, zie hieronder |
+| Beveiliging per rij (RLS) en de twee functies | 33 van 33 geslaagd | PostgreSQL 16.15 lokaal, met de rollen en `auth.uid()` van Supabase nagebootst |
 | Responsiviteit en grootte van knoppen | 144 van 144 metingen in orde | idem; 6 breedtes, 2 weergaven, 12 toestanden |
 | Database: structuur, testgegevens en 25 query's | alles loopt zonder fout; elk resultaat komt overeen met het commentaar "Verwacht" | PostgreSQL 16.15 (Linux), met `psql` |
 | Database: integriteitsregels | 14 van 14 foute opdrachten worden geweigerd | idem |
 | TypeScript (`strict`) en bouwen met Vite | geen fouten | Node.js 22, Vite 8 |
 | Leerstofgrenzen | geen enkele verboden constructie gevonden | doorzocht met `grep` |
+
+**Belangrijk: niet getest tegen het echte Supabase-project.** De testomgeving kan Supabase niet bereiken. In de browsertests is de bibliotheek `@supabase/supabase-js` vervangen door een nagemaakte versie die dezelfde aanroepen beantwoordt uit het geheugen van de browser, met dezelfde voorbeeldgegevens en dezelfde regels voor wie wat mag zien. De scripts in `database/supabase/` zijn getest op een lokale PostgreSQL. De echte keten (app, Supabase Auth, database) moeten Jens en Afaf zelf nakijken; zie de lijst hieronder.
 
 De datum stond in de browsertests vast op 1 december 2026, zodat de uitkomsten elke keer dezelfde zijn. De functionele tests liepen tegen de ontwikkelserver van Vite (`npm run dev`), de responsieve metingen tegen de gebouwde bundel (`npm run voorbeeld`).
 
@@ -23,6 +26,8 @@ Deze tests zijn uitgevoerd in een testomgeving, niet op jullie computers. De opd
 |---|---|---|
 | De frontend lokaal openen (`index.html`) en de handmatige testlijst van punt 5 doorlopen | | |
 | De database lokaal aanmaken en de drie scripts uitvoeren | | |
+| **Het echte Supabase-project:** een account maken met `maria.declercq@voorbeeld.be`, de voorbeeldgegevens zien, een uitgave toevoegen, herladen (staat ze er nog?), afmelden en opnieuw aanmelden | | |
+| Supabase: met een tweede account (ander e-mailadres) nakijken dat je de gegevens van Maria niet ziet, en verbinden met koppelcode `ROOS-4821` | | |
 | De online versie op GitHub Pages: opent ze, laden de lettertypes en het logo, werkt aanmelden? | | |
 | Een tweede browser (Firefox, Edge of Safari) | | |
 | Een echte smartphone en een echte tablet | | |
@@ -161,7 +166,7 @@ Elke test voert de stappen uit in een echte browser en leest daarna de tekst op 
 | C04 | De teller telt de tekens | Geslaagd |
 | C05 | Bericht korter dan 10 tekens: foutmelding | Geslaagd |
 | C06 | Ongeldig e-mailadres: foutmelding | Geslaagd |
-| C07 | Bericht bewaard, met de melding dat het een demo is | Geslaagd |
+| C07 | Bericht bewaard, met een bevestiging | Geslaagd |
 | C08 | Het nieuwe bericht staat bovenaan in 'Uw berichten' met status nieuw | Geslaagd |
 | C09 | Het formulier is weer leeg, de teller staat op 0 | Geslaagd |
 | C10 | maxlength van het bericht is 2000 | Geslaagd |
@@ -184,11 +189,17 @@ Elke test voert de stappen uit in een echte browser en leest daarna de tekst op 
 |---|---|---|
 | W01 | Standaardweergave: tekst 16 px | Geslaagd |
 
-**Foutafhandeling van de opslag**
+**Nieuw account en verbinding met de database**
 
 | Nr | Test | Resultaat |
 |---|---|---|
-| K01 | Opslag met ontbrekende lijsten: melding en terugval op de testgegevens | Geslaagd |
+| N01 | Nieuw account: wachtwoord korter dan 8 tekens wordt geweigerd | Geslaagd |
+| N02 | Nieuw account: een e-mailadres dat al een account heeft, wordt geweigerd | Geslaagd |
+| N03 | Nieuw account: aangemeld met een eigen zichtrekening en een leeg overzicht | Geslaagd |
+| N04 | Een nieuwe inkomst staat er nog na herladen (bewaard in de database) | Geslaagd |
+| N05 | De nieuwe gebruiker ziet geen gegevens van anderen | Geslaagd |
+| N06 | Geen verbinding bij bewaren: foutmelding en de wijziging wordt teruggedraaid | Geslaagd |
+| N07 | Afmelden toont het aanmeldscherm | Geslaagd |
 
 **Losse functies uit logica.ts**
 
@@ -223,7 +234,7 @@ Elke test voert de stappen uit in een echte browser en leest daarna de tekst op 
 | P07 | De gekozen rekening reist mee: na verbinden toont Uitgaven de gezamenlijke rekening (14 uitgaven) | Geslaagd |
 | P08 | Een andere rekening kiezen in de kop herlaadt dezelfde pagina met die rekening | Geslaagd |
 | P09 | Elke pagina heeft een eigen titel op het tabblad | Geslaagd |
-| P10 | Testgegevens terugzetten meldt af en toont de melding op het aanmeldscherm | Geslaagd |
+| P10 | De knop 'Testgegevens terugzetten' bestaat niet meer | Geslaagd |
 
 **Console**
 
@@ -296,6 +307,46 @@ De bedragen van query 8, 18 en 24 zijn dezelfde als in de frontend (tests A03, B
 | Vaste kost met categorie 99 | FOREIGN KEY `vaste_kost_categorie_id_fkey` | Geweigerd |
 | Categorie met de soort "luxe" | CHECK `categorie_soort_check` | Geweigerd |
 
+### Beveiliging per rij in Supabase
+
+De scripts `database/supabase/01`, `02` en `03` zijn uitgevoerd op een lokale PostgreSQL 16 waarin de rollen `anon` en `authenticated` en de functie `auth.uid()` van Supabase zijn nagebootst. Daarna is als verschillende gebruikers nagekeken wat zij mogen lezen en schrijven.
+
+| Nr | Test | Resultaat |
+|---|---|---|
+| S01 | Zonder aanmelden zie je geen enkele uitgave | Geslaagd |
+| S02 | Zonder aanmelden zie je geen enkele gebruiker | Geslaagd |
+| S03 | Zonder aanmelden mag je maak_account niet aanroepen | Geslaagd |
+| S04 | Zonder aanmelden mag je wel een contactbericht sturen | Geslaagd |
+| S05 | Maar niet op naam van een gebruiker | Geslaagd |
+| S06 | Zonder aanmelden kan je geen berichten lezen | Geslaagd |
+| S07 | Registreren met het e-mailadres van voorbeeldpersoon Maria geeft gebruiker 1 | Geslaagd |
+| S08 | Maria ziet alleen de 13 uitgaven van haar rekening (van de 27) | Geslaagd |
+| S09 | Maria ziet 1 rekening (van de 3) | Geslaagd |
+| S10 | Maria ziet alleen zichzelf als gebruiker | Geslaagd |
+| S11 | Maria ziet haar 6 budgetten (van de 12) | Geslaagd |
+| S12 | Maria ziet haar 2 vertrouwenspersonen (van de 4) | Geslaagd |
+| S13 | Iedereen die aangemeld is, ziet de 22 categorieën | Geslaagd |
+| S14 | Maria kan een uitgave toevoegen op haar rekening | Geslaagd |
+| S15 | Maria kan geen uitgave toevoegen op de rekening van Roger | Geslaagd |
+| S16 | Maria kan geen uitgave toevoegen op naam van Roger | Geslaagd |
+| S17 | Maria kan de uitgaven van Roger niet wijzigen (0 rijen) | Geslaagd |
+| S18 | Maria kan de uitgaven van Roger niet verwijderen (0 rijen) | Geslaagd |
+| S19 | Maria kan haar eigen alarmbedrag wijzigen | Geslaagd |
+| S20 | Maria kan haar e-mailadres in de tabel niet wijzigen | Geslaagd |
+| S21 | Niemand kan rechtstreeks een rekening maken | Geslaagd |
+| S22 | Niemand kan zichzelf rechtstreeks toegang geven tot een rekening | Geslaagd |
+| S23 | Een afgesloten maand kan je niet wijzigen (0 rijen) | Geslaagd |
+| S24 | Een onbekende koppelcode geeft de fout 'bestaat niet' | Geslaagd |
+| S25 | Verbinden met de koppelcode van Roger en Godelieve geeft rekening 2 | Geslaagd |
+| S26 | Twee keer verbinden geeft de fout 'al verbonden' | Geslaagd |
+| S27 | Na het verbinden ziet Maria ook de 14 uitgaven van de gedeelde rekening (28 samen) | Geslaagd |
+| S28 | En ziet ze Roger en Godelieve als gebruiker (3 samen) | Geslaagd |
+| S29 | Een nieuw e-mailadres maakt een nieuwe gebruiker (id 5) | Geslaagd |
+| S30 | Met een eigen zichtrekening, een koppelcode en de rol eigenaar | Geslaagd |
+| S31 | De nieuwe gebruiker ziet geen uitgaven van anderen | Geslaagd |
+| S32 | maak_account twee keer aanroepen maakt geen tweede gebruiker | Geslaagd |
+| S33 | Roger ziet alleen zijn eigen contactbericht | Geslaagd |
+
 ## 5. Handmatige testlijst
 
 Dit is de testlijst van de eerste versie, met de resultaten die toen genoteerd zijn (Chrome, 1280, 768 en 375 px). Loop ze opnieuw door op jullie eigen computers. Door de uitbreiding zijn drie dingen anders:
@@ -308,8 +359,8 @@ Dit is de testlijst van de eerste versie, met de resultaten die toen genoteerd z
 
 | Nr | Wat | Stappen | Verwacht | Resultaat |
 |---|---|---|---|---|
-| 1 | Aanmelden, fout wachtwoord | Maria, wachtwoord `fout` | Foutmelding met het testwachtwoord | In orde |
-| 2 | Aanmelden | Maria, `demo1234` | Overzicht november 2026 in de seniorenweergave, nog te besteden € 15,20 | In orde |
+| 1 | Aanmelden, fout wachtwoord | Maria, wachtwoord `fout` | Foutmelding: e-mailadres of wachtwoord klopt niet | In orde |
+| 2 | Aanmelden | Maria, het wachtwoord dat u bij het maken van het account koos | Overzicht november 2026 in de seniorenweergave, nog te besteden € 15,20 | In orde |
 | 3 | Cirkeldiagram | Overzicht van Maria | Vast € 859,00, noodzaak € 246,30, vrije tijd € 529,50, saldo € 1.106,60 | In orde |
 | 4 | Validatie leeg | Uitgave bewaren zonder invullen | "Vul in wat u kocht, bijvoorbeeld bakker." | In orde |
 | 5 | Validatie bedrag | Bedrag `abc` | Melding over cijfers en komma | In orde |
@@ -325,7 +376,7 @@ Dit is de testlijst van de eerste versie, met de resultaten die toen genoteerd z
 | 15 | Verbinden | `tulp-7305` als Maria | Gezamenlijke rekening, saldo € 4.026,30, nog te besteden € 2.390,15 | In orde |
 | 16 | Tekstgrootte | Seniorenweergave, normaal kiezen | Tekst wordt 18 px | In orde |
 | 17 | Herladen | Pagina herladen | Nog aangemeld, gegevens bewaard | In orde |
-| 18 | Kapotte opslag | `localStorage` met ongeldige tekst, en met een fout type, een ontbrekende eigenschap of een ontbrekende lijst | Melding, testgegevens getoond | In orde |
+| 18 | Geen verbinding | Zet wifi uit en bewaar een uitgave | Melding dat er geen verbinding is; de uitgave staat niet in de lijst | Nog te doen |
 | 19 | Account maken, bestaand e-mailadres | E-mail van Maria | "Met dit e-mailadres bestaat al een account." | In orde |
 | 20 | Account maken | Jeanne Callens | Nieuw account met eigen zichtrekening | In orde |
 | 21 | Smartphone | 375 px breed | Eén kolom, niet horizontaal scrollen | In orde |

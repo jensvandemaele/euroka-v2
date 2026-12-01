@@ -10,7 +10,8 @@ Duo 3 (Jens en Afaf), Syntra West, Full Stack Development. Alle gegevens zijn fi
 | Vite | 8 | Bundelt de CSS en de JavaScript | Eis van de docent. Alleen als bundelaar: geen plugins behalve Tailwind, geen omgevingsvariabelen |
 | Tailwind CSS | 4 (plugin van Vite) | Stijl en responsiviteit | Kleuren en lettertypes staan één keer in `@theme`; breekpunten staan bij het element zelf |
 | TypeScript | 5.6 of hoger, `strict` | Alle logica | Types volgen de tabellen van de database; fouten komen aan het licht bij het bouwen |
-| `localStorage` | browser | Gegevens bewaren | Een backend is niet vereist; de gegevens blijven na herladen bewaard |
+| Supabase | 2 (`@supabase/supabase-js`) | Online database, aanmelden, beveiliging per rij | De opdracht vraagt de app online met Supabase |
+| `localStorage` | browser | Weergave, gekozen rekening en maand | Die keuze moet een nieuwe pagina overleven |
 | PostgreSQL | getest op 16 | De relationele database | De database van de cursus; de scripts zijn getest met `psql` |
 | GitHub Pages | | Publieke URL | Gratis voor statische bestanden |
 
@@ -47,7 +48,7 @@ Bij `npm run bouw` leest Vite de acht HTML-bestanden uit `vite.config.js`, volgt
 | Vraag | Antwoord |
 |---|---|
 | Waar staat de kop met het menu? | Eén keer, in `bouwKop()` in `ui.ts`. In elk HTML-bestand staat alleen een leeg `<header id="kop">` |
-| Hoe weet een pagina wie aangemeld is? | `startPagina` leest het uit `localStorage` (`laadSessie`). Zonder aanmelding gaat het naar `index.html` |
+| Hoe weet een pagina wie aangemeld is? | `startPagina` vraagt het aan Supabase (`leesAanmelding`). Zonder aanmelding gaat het naar `index.html` |
 | Hoe blijven de gekozen rekening en maand bewaard? | `bewaarKeuze` en `laadKeuze` in `data.ts`, met een type guard zoals voor de andere gegevens |
 | Hoe verschijnt "Welkom, Maria" op de volgende pagina? | `bewaarMelding` zet de tekst klaar; `haalMelding` leest ze op de volgende pagina en gooit ze weg |
 | Hoe ga je naar een andere pagina? | Het menu bestaat uit gewone links. Vanuit de code doet `gaNaar()` het met `location.href` |
@@ -71,7 +72,7 @@ Elke stap roept de volgende meteen aan als er niets te vragen valt, of opent het
 ### Foutafhandeling
 
 - Een functie die kan mislukken, geeft een Result-type terug: `{ soort: "ok" }` of `{ soort: "fout", reden }`. Het scherm toont de reden bij het formulier en zet de cursor in het veld.
-- Lezen en schrijven van `localStorage` staat in `try` en `catch`. Is de opslag stuk of heeft ze een verkeerde vorm, dan toont de app de testgegevens en zegt ze dat.
+- Elke aanroep van Supabase staat in `try` en `catch`, en elk antwoord wordt nagekeken op een fout. Mislukt het laden of bewaren, dan toont de app een melding in gewone taal en blijven de gegevens zoals ze in de database staan. Wat uit de database komt, gaat eerst door de type guards.
 - Verwijderen vraagt altijd eerst om bevestiging in een eigen scherm, niet met `confirm`.
 
 ### Responsiviteit
@@ -83,6 +84,31 @@ Elke stap roept de volgende meteen aan als er niets te vragen valt, of opent het
 | Desktop (vanaf 1024 px) | Het menu op één rij van zeven knoppen; inhoud hoogstens 1024 px breed |
 
 Knoppen, velden en keuzelijsten zijn minstens 3 rem hoog: 48 px bij de kleinste tekst, dus altijd boven 44 px. De seniorenweergave vergroot de basisgrootte van de tekst; omdat alle maten in rem staan, groeit alles mee.
+
+## Supabase: de online database
+
+De app bewaart haar gegevens in een PostgreSQL-database bij Supabase. De browser praat rechtstreeks met Supabase; er is geen eigen server.
+
+| Onderdeel | Wat het doet | Waar |
+|---|---|---|
+| Supabase Auth | Bewaart e-mailadres en wachtwoord (als hash) en meldt aan en af | `src/database.ts` |
+| Tabellen | Dezelfde elf tabellen als de lokale database; `gebruiker` heeft `auth_id` in plaats van `wachtwoord_hash` | `database/supabase/01_structuur.sql` |
+| Row Level Security | Elke gebruiker leest en schrijft alleen de rekeningen waartoe hij toegang heeft | `database/supabase/02_beveiliging.sql` |
+| Twee functies | `maak_account` (gebruiker, rekening en toegang maken) en `verbind_met_rekening` (koppelcode nakijken) | `database/supabase/02_beveiliging.sql` |
+| Voorbeeldgegevens | Dezelfde personen als lokaal, zonder account | `database/supabase/03_testgegevens.sql` |
+
+**Opzetten (één keer):**
+
+1. Maak een project op supabase.com.
+2. Zet onder Authentication > Sign In / Providers > Email de optie **Confirm email** uit.
+3. Voer in de SQL Editor de drie scripts uit, in volgorde: `01_structuur.sql`, `02_beveiliging.sql`, `03_testgegevens.sql`.
+4. Zet het projectadres en de publishable key in `src/config.ts`. De publishable key mag publiek zijn; de secret key komt nooit in de code.
+
+**De app met gevulde schermen zien:** maak in de app een account met `maria.declercq@voorbeeld.be` of `roger.vanhoutte@voorbeeld.be` en een eigen wachtwoord. De database koppelt het account dan aan de voorbeeldpersoon.
+
+**Hoe de app ermee werkt:** bij het openen van een pagina haalt `laadGegevens` alle rijen op die de gebruiker mag zien. De schermen werken daarna zoals voordien op het object `gegevens` in het geheugen. `bewaarGegevens` vergelijkt dat object met wat er in de database staat en stuurt alleen de verschillen. Mislukt het bewaren, dan worden de gegevens teruggezet en ziet de gebruiker waarom.
+
+**Buiten de leerstof (toegelaten door de docent, alleen voor Vite en Supabase):** `import`/`export`, `async`/`await` en `Promise` in `src/database.ts` en in de functies die erop wachten, de bibliotheek `@supabase/supabase-js`, en in SQL: Row Level Security, `CREATE POLICY`, `CREATE FUNCTION` (plpgsql), `GRANT`/`REVOKE` en het type `uuid`. De lokale scripts in `database/` blijven binnen hoofdstuk 9.
 
 ## 3. Gegevensmodel
 
@@ -108,7 +134,7 @@ Nodig: Node.js 20 of hoger en een browser.
 
 `npm run bouw` kijkt de code na met TypeScript en bundelt alles in de map `dist`; `npm run voorbeeld` toont die gebouwde versie. `index.html` openen met een dubbelklik werkt niet: modules laden alleen via een server.
 
-Aanmelden in de demo: `maria.declercq@voorbeeld.be`, `roger.vanhoutte@voorbeeld.be`, `godelieve.maes@voorbeeld.be` of `andre.lambrecht@voorbeeld.be`, telkens met het testwachtwoord `demo1234`.
+Aanmelden: maak een account met `maria.declercq@voorbeeld.be`, `roger.vanhoutte@voorbeeld.be`, `godelieve.maes@voorbeeld.be` of `andre.lambrecht@voorbeeld.be` en een eigen wachtwoord; het account wordt dan gekoppeld aan de voorbeeldpersoon.
 
 ## 5. Database-initialisatie
 
@@ -152,7 +178,7 @@ Totaal: € 0. Er zijn geen verborgen of toekomstige kosten zolang de app een fr
 ## 8. Veiligheid
 
 - Alle gegevens zijn fictief. Er staat geen echt wachtwoord en geen databasewachtwoord in het project.
-- Aanmelden is gesimuleerd: elk account werkt met hetzelfde testwachtwoord, dat op het scherm staat. Dit is geen echte beveiliging, en de app zegt dat ook.
+- Aanmelden gebeurt met Supabase Auth; de app bewaart zelf geen wachtwoorden. Bevestiging per e-mail staat uit zodat de voorbeeldadressen werken.
 - Tekst van een gebruiker komt altijd op de pagina met `textContent`, nooit met `innerHTML`.
 - De app stuurt niets naar een server en laadt niets van een andere server.
 
@@ -164,6 +190,7 @@ Totaal: € 0. Er zijn geen verborgen of toekomstige kosten zolang de app een fr
 | Constructies die niet in de lessen stonden (`continue`, `Math.round`, `concat`, `WITH` vóór `INSERT`, …) | Herschreven met leerstof uit de lessen; de lijst staat in de README onder "Controle tegen de leerstof" |
 | Decimale getallen geven afrondingsfouten (0,1 + 0,2 is niet exact 0,3) | Budgetten vergelijken we in centen, als gehele getallen (`bepaalToestand`, `bedragBovenBudget`) |
 | De docent verkiest een HTML-bestand per pagina | Opgesplitst in acht pagina's. Om de kop niet acht keer te herhalen, bouwt `ui.ts` ze op; de keuze van rekening en maand reist mee via `localStorage` |
+| De docent vraagt de app online met Supabase | De gegevens staan in Supabase in plaats van in `localStorage`. Aanmelden is echt (Supabase Auth), de database beveiligt elke rij, en de knop "Testgegevens terugzetten" is verdwenen. `async`/`await` staat alleen in `database.ts` en in de functies die erop wachten |
 | De docent vroeg Vite, en Vite bundelt alleen modules | De gewone scripts zijn omgezet naar modules met `import` en `export`; de gedeelde variabelen kwamen in het object `toestand`. De rest van de code bleef binnen de leerstof |
 | `ui.ts` was één bestand van meer dan 1100 regels | Opgesplitst: wat gedeeld is in `ui.ts`, één bestand per scherm, en `start.ts` |
 | De keuzelijst met maanden toonde alleen maanden met gegevens | Vervangen door een maandkiezer (`<input type="month">`): elke maand tot en met vandaag is te kiezen. `leesMaand` vangt een leeg veld, onzin en een maand in de toekomst op |
@@ -173,7 +200,7 @@ Totaal: € 0. Er zijn geen verborgen of toekomstige kosten zolang de app een fr
 
 ## 10. Beperkingen
 
-- Aanmelden is gesimuleerd; er is geen echte beveiliging.
+- Bevestiging per e-mail staat uit; berichten uit het contactformulier worden bewaard maar niet beantwoord.
 - De gegevens staan alleen in de browser waarin je werkt. Frontend en database zijn niet gekoppeld.
 - Een bericht van het contactscherm wordt bewaard maar niet verstuurd.
 - Een budget geldt voor elke maand hetzelfde.

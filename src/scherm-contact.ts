@@ -1,6 +1,6 @@
 // scherm-contact.ts
 // Scherm 8: contact en hulp. Een bericht sturen kan met en zonder account.
-// Er is geen backend: het bericht wordt bewaard bij de andere gegevens in deze browser.
+// Het bericht komt in de tabel contactbericht in Supabase.
 
 import type { Contactbericht, Controle, Onderwerp } from "./types";
 import {
@@ -109,7 +109,7 @@ function verwerkContactFormulier(): void {
   };
   toestand.gegevens.contactberichten.push(nieuw);
   leegContactFormulier();
-  bewaarEnTeken("Uw bericht is bewaard. Dit is een demo: het wordt niet echt verstuurd.");
+  bewaarEnTeken("Uw bericht is bewaard.");
 }
 
 // Koppelt het formulier en de teller van dit scherm.

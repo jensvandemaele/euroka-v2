@@ -34,13 +34,13 @@ Alle gegevens in dit document en in de app zijn fictief.
 
 | Onderdeel | Wat de app kan | Eis uit de opdracht |
 |---|---|---|
-| Aanmelden | Aanmelden, een account maken, afmelden (gesimuleerd, met één testwachtwoord) | gebruikersstromen, gesimuleerde aanmelding |
+| Aanmelden | Aanmelden, een account maken, afmelden (Supabase Auth) | gebruikersstromen, aanmelding |
 | Inkomsten | Toevoegen, bekijken, wijzigen, verwijderen | toevoegen, raadplegen, wijzigen, verwijderen |
 | Uitgaven | Toevoegen, bekijken, wijzigen, verwijderen; zoeken op omschrijving; filteren op soort, categorie en maand | idem, plus zoeken en filteren |
 | Vaste kosten | Toevoegen, wijzigen, stopzetten, verwijderen; per maand of per jaar; elke vaste kost heeft een soort | idem |
 | Budgetten | Een bedrag per maand per soort vaste kost (huur, huislening, autolening, …) en per soort uitgave; balk en toestand per budget | idem |
 | Zichtrekening | Saldo, een maand afsluiten, verbinden met de rekening van een partner | businessregels |
-| Instellingen | Vertrouwenspersoon, tekstgrootte, alarmbedrag, testgegevens terugzetten | idem |
+| Instellingen | Vertrouwenspersoon, tekstgrootte, alarmbedrag | idem |
 | Contact en hulp | Een bericht sturen (met of zonder account), veelgestelde vragen | feedback |
 | Overzicht | Maandkiezer, nog te besteden, cirkeldiagram, kerncijfers, uitgaven per soort, budgetten die aandacht vragen, laatste uitgaven | dashboard met statistieken |
 | Validatie en feedback | Elk formulier wordt nagekeken; een foutmelding zegt wat je moet doen; elke actie krijgt een bevestiging | formuliervalidatie, foutafhandeling |
@@ -63,7 +63,8 @@ Alle gegevens in dit document en in de app zijn fictief.
 | Tailwind CSS v4 | Snel een consistente, responsieve stijl | Kleuren, lettertypes, rasters en breekpunten | De Tailwind-plugin van Vite leest `index.html` en `src/` en maakt de CSS |
 | Vite | De CSS en de JavaScript bundelen | `npm run dev` om te werken, `npm run bouw` om de map `dist` te maken | Leest `index.html`, volgt `src/start.ts` en `src/input.css` |
 | TypeScript | Fouten vinden vóór de browser ze toont | Alle logica: gegevens, berekeningen, validatie, schermen | `tsc` kijkt na; Vite zet de modules om en bundelt ze |
-| `localStorage` | Gegevens bewaren zonder backend | De gesimuleerde gegevens van de frontend | `data.ts` leest en schrijft JSON en kijkt alles na met type guards |
+| Supabase | Online PostgreSQL met aanmelden en beveiliging per rij | De gegevens van de app | `database.ts` laadt en bewaart; `data.ts` kijkt alles na met type guards |
+| `localStorage` | Voorkeuren onthouden tussen twee pagina's | Weergave, gekozen rekening en maand | `data.ts` |
 | PostgreSQL en SQL | Een echte relationele database | Elf tabellen, testgegevens en 25 query's | Staat los van de frontend; de types in `types.ts` volgen de tabellen |
 | Git en GitHub | Versiebeheer en samenwerken | De code delen en elkaars werk nakijken | GitHub Pages publiceert de repository |
 | GitHub Pages | Gratis publiceren van statische bestanden | De publieke URL | Toont `index.html` met de mappen `dist`, `img` en `fonts` |
@@ -79,7 +80,8 @@ Browser
   index.html en zeven andere pagina's, elk met een eigen scherm
   dist/assets/*.css     de stijl (gebundeld door Vite met Tailwind)
   dist/assets/*.js      de logica (gebundeld door Vite)
-  localStorage          de gesimuleerde gegevens
+  Supabase              de online database (Auth, tabellen, beveiliging per rij)
+  localStorage          weergave, gekozen rekening en maand
 
 Los daarvan, lokaal:
   PostgreSQL            database "euroka": structuur, testgegevens, query's

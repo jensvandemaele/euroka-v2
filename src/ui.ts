@@ -5,14 +5,11 @@
 // schermbestand (scherm-….ts). De berekeningen staan in logica.ts, de gegevens in data.ts.
 
 import type { Gebruiker, Gegevens, Tekstgrootte, Weergave } from "./types";
-import {
-  bewaarGegevens, bewaarKeuze, bewaarMelding, bewaarSessie, bewaarWeergave, laadGegevens, laadWeergave,
-} from "./data";
+import { bewaarKeuze, bewaarMelding, bewaarWeergave, laadWeergave, legeGegevens } from "./data";
+import { bewaarGegevens, laatstBewaard, meldAfBijSupabase } from "./database";
 import { leesMaand, maandVan, rekeningenVan, startMaand, vandaag } from "./logica";
 
 // ---------- De toestand van de app ----------
-
-export const gestart = laadGegevens();
 
 // Alles wat de schermen delen, zit in één object. Een ander bestand kan een geïmporteerde
 // variabele niet opnieuw toewijzen, maar een eigenschap van een geïmporteerd object wel.
@@ -27,7 +24,7 @@ interface Toestand {
 }
 
 export const toestand: Toestand = {
-  gegevens: gestart.gegevens,
+  gegevens: legeGegevens(),   // leeg tot startPagina ze uit Supabase laadt
   aangemeldId: null,
   rekeningId: null,
   gekozenMaand: maandVan(vandaag()),
@@ -206,17 +203,21 @@ export function huidigeGebruiker(): Gebruiker | undefined {
   return toestand.gegevens.gebruikers.find((g) => g.id === toestand.aangemeldId);
 }
 
-// Bewaart de gegevens en tekent de pagina opnieuw. Geeft false als bewaren mislukte.
-export function bewaarEnTeken(bevestiging: string): boolean {
-  const resultaat = bewaarGegevens(toestand.gegevens);
+// Bewaart de wijzigingen in Supabase en tekent de pagina opnieuw. Bewaren duurt even:
+// de functie is async en wacht met await op het antwoord. Mislukt het bewaren, dan zetten
+// we de gegevens terug zoals ze in de database staan en tonen we de reden.
+export async function bewaarEnTeken(bevestiging: string): Promise<void> {
+  const resultaat = await bewaarGegevens(toestand.gegevens);
+  if (resultaat.soort === "fout") {
+    toestand.gegevens = laatstBewaard();
+  }
   tekenKop();
   toestand.tekenPagina();
   if (resultaat.soort === "fout") {
     toonMelding(resultaat.reden, "fout");
-    return false;
+  } else {
+    toonMelding(bevestiging, "goed");
   }
-  toonMelding(bevestiging, "goed");
-  return true;
 }
 
 // Past de tekstgrootte van de hele pagina aan.
@@ -267,9 +268,9 @@ export function gaNaar(pagina: string): void {
   location.href = pagina === "aanmelden" ? "index.html" : `${pagina}.html`;
 }
 
-// Meldt af en gaat naar het aanmeldscherm, dat de melding toont.
-export function meldAf(melding: string): void {
-  bewaarSessie(null);
+// Meldt af bij Supabase en gaat naar het aanmeldscherm, dat de melding toont.
+export async function meldAf(melding: string): Promise<void> {
+  await meldAfBijSupabase();
   bewaarKeuze(null, "");
   bewaarMelding(melding);
   gaNaar("aanmelden");

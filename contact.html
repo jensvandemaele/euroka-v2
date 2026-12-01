@@ -26,11 +26,11 @@
     <section id="scherm-contact" class="verschijn">
       <h1 class="kop">Contact en hulp</h1>
       <p class="mx-auto mt-4 max-w-2xl text-center text-zacht">Een vraag, een probleem of een idee? Stuur ons een bericht.</p>
-      <p class="mx-auto mt-4 max-w-2xl rounded-xl border-2 border-amber p-4"><strong>Dit is een demo.</strong> Uw bericht wordt bewaard in deze browser en niet echt verstuurd.</p>
+      <p class="mx-auto mt-4 max-w-2xl rounded-xl border-2 border-amber p-4"><strong>Dit is een schoolopdracht.</strong> Uw bericht wordt bewaard in de database, maar niemand leest of beantwoordt het.</p>
 
       <div class="mt-6 grid gap-6 md:grid-cols-5">
         <!-- Links het formulier (verwerkContactFormulier): naam en e-mail zijn ingevuld als u aangemeld bent; de teller telt de tekens van het bericht.
-             Het bericht wordt bewaard in localStorage, niet verstuurd. -->
+             Het bericht wordt bewaard in de tabel contactbericht. -->
         <form id="formulier-contact" class="kaart self-start md:col-span-3" novalidate>
           <h2 class="kop-klein">Stuur een bericht</h2>
           <div class="mt-4 grid gap-4 sm:grid-cols-2">
@@ -67,13 +67,13 @@
           <div class="kaart">
             <h2 class="kop-klein">Veelgestelde vragen</h2>
             <h3 class="mt-4 font-bold">Ik ben mijn wachtwoord vergeten.</h3>
-            <p class="mt-1 text-zacht">In deze demo werkt elk account met het testwachtwoord demo1234. Lukt het niet, kies dan het onderwerp "Mijn account".</p>
+            <p class="mt-1 text-zacht">Kies hiernaast het onderwerp "Mijn account" en vul het e-mailadres van uw account in.</p>
             <h3 class="mt-4 font-bold">Mijn uitgave telt niet mee in het juiste budget.</h3>
             <p class="mt-1 text-zacht">Een budget geldt voor één soort uitgave en één maand. Kijk de soort en de datum van de uitgave na bij Uitgaven.</p>
             <h3 class="mt-4 font-bold">Hoe deel ik een rekening met mijn partner?</h3>
             <p class="mt-1 text-zacht">Geef de koppelcode van het scherm Zichtrekening aan uw partner. Hij of zij vult ze in bij "Verbinden met een rekening".</p>
             <h3 class="mt-4 font-bold">Kan iemand anders mijn gegevens zien?</h3>
-            <p class="mt-1 text-zacht">Uw gegevens staan alleen in deze browser en gaan niet naar een server. Aanmelden is in deze demo gesimuleerd: vul er geen echte gegevens in.</p>
+            <p class="mt-1 text-zacht">Nee. De database toont elke gebruiker alleen zijn eigen rekeningen. Alleen wie uw koppelcode kent, kan zich met uw rekening verbinden.</p>
           </div>
           <div class="kaart hidden" id="contact-berichten">
             <h2 class="kop-klein">Uw berichten</h2>
@@ -91,7 +91,7 @@
   <div id="dialoog" class="fixed inset-0 z-10 hidden items-center justify-center bg-black/80 p-4"></div>
 
   <footer class="mx-auto max-w-5xl px-4 pb-10 text-zacht">
-    <p>Euroka is een demo met fictieve gegevens. Niets wordt naar een server gestuurd: alles blijft in deze browser.</p>
+    <p>Euroka is een schoolopdracht met fictieve gegevens. Uw gegevens staan in een online database (Supabase); alleen u en wie een rekening met u deelt, kan ze zien.</p>
   </footer>
 
   <!-- Het startbestand van deze pagina. Vite bundelt het met alles wat het importeert. -->

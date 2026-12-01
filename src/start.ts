@@ -1,37 +1,64 @@
 // start.ts
-// Wat elke pagina doet bij het laden: nakijken wie aangemeld is, de keuze van rekening en
-// maand terughalen, de kop en het bevestigingsscherm bouwen, en het scherm tekenen.
-// Elk startbestand (pagina-….ts) roept startPagina aan met de functies van zijn eigen scherm.
+// Wat elke pagina doet bij het laden: nakijken wie aangemeld is, de gegevens uit Supabase
+// halen, de keuze van rekening en maand terughalen, de kop en het bevestigingsscherm
+// bouwen, en het scherm tekenen. Elk startbestand (pagina-….ts) roept startPagina aan
+// met de functies van zijn eigen scherm.
 
-import { haalMelding, laadKeuze, laadSessie } from "./data";
+import { bewaarWeergave, haalMelding, laadKeuze } from "./data";
+import { laadGegevens, leesAanmelding, maakGebruiker } from "./database";
 import { leesMaand, maandVan, rekeningenVan, startMaand, vandaag } from "./logica";
 import {
-  bouwDialoog, bouwKop, gaNaar, gestart, pasTekstgrootteToe, pasWeergaveToe, tekenKop, toestand, toonMelding,
+  bouwDialoog, bouwKop, gaNaar, meldAf, pasTekstgrootteToe, pasWeergaveToe, tekenKop, toestand, toonMelding,
 } from "./ui";
 
-// Start één pagina.
+// Start één pagina. Async: aanmelding en gegevens komen van Supabase, en daar wachten we op.
 // - pagina: de naam van de pagina, bijvoorbeeld "budgetten" ("aanmelden" is index.html)
 // - koppel: hangt de formulieren en knoppen van de pagina aan hun functie
 // - maakLeeg: zet de formulieren van de pagina in hun beginstand
 // - teken: tekent het scherm met de gegevens van nu
-export function startPagina(pagina: string, koppel: () => void, maakLeeg: () => void, teken: () => void): void {
-  const aangemeldId = laadSessie();
-  const gebruiker = toestand.gegevens.gebruikers.find((g) => g.id === aangemeldId);
+export async function startPagina(pagina: string, koppel: () => void, maakLeeg: () => void, teken: () => void): Promise<void> {
+  const aanmelding = await leesAanmelding();
+  if (aanmelding.soort === "fout") {
+    bouwKop(pagina);
+    pasWeergaveToe();
+    toonMelding(aanmelding.reden, "fout");
+    return;
+  }
 
   // Businessregel 5: zonder aanmelden zie je alleen het aanmeldscherm en het contactscherm.
-  if (gebruiker === undefined && pagina !== "aanmelden" && pagina !== "contact") {
+  if (aanmelding.authId === null && pagina !== "aanmelden" && pagina !== "contact") {
     gaNaar("aanmelden");
     return;
   }
   // Wie al aangemeld is, hoeft het aanmeldscherm niet meer te zien.
-  if (gebruiker !== undefined && pagina === "aanmelden") {
+  if (aanmelding.authId !== null && pagina === "aanmelden") {
     gaNaar("overzicht");
     return;
   }
 
-  if (gebruiker !== undefined) {
+  if (aanmelding.authId !== null) {
+    let geladen = await laadGegevens();
+    // Een account zonder gebruiker in onze tabel (het registreren werd onderbroken):
+    // we maken de gebruiker alsnog en laden opnieuw.
+    if (geladen.soort === "ok" && !geladen.gegevens.gebruikers.some((g) => g.authId === aanmelding.authId)) {
+      await maakGebruiker("Nieuwe", "gebruiker");
+      geladen = await laadGegevens();
+    }
+    if (geladen.soort === "fout") {
+      bouwKop(pagina);
+      pasWeergaveToe();
+      toonMelding(geladen.reden, "fout");
+      return;
+    }
+    toestand.gegevens = geladen.gegevens;
+    const gebruiker = toestand.gegevens.gebruikers.find((g) => g.authId === aanmelding.authId);
+    if (gebruiker === undefined) {
+      await meldAf("Uw account kon niet geladen worden. Meld u opnieuw aan.");
+      return;
+    }
     toestand.aangemeldId = gebruiker.id;
     toestand.weergave = gebruiker.weergave;
+    bewaarWeergave(gebruiker.weergave);
     pasTekstgrootteToe(gebruiker.tekstgrootte);
 
     // De rekening en de maand van de vorige pagina. Heeft de gebruiker geen toegang (meer)
@@ -62,12 +89,9 @@ export function startPagina(pagina: string, koppel: () => void, maakLeeg: () => 
   tekenKop();
   teken();
 
-  // Een melding die de vorige pagina klaarzette, bijvoorbeeld "Welkom, Maria."
+  // Een melding die de vorige pagina klaarzette, bijvoorbeeld "U bent aangemeld."
   const melding = haalMelding();
   if (melding !== "") {
     toonMelding(melding, "goed");
-  }
-  if (gestart.teruggevallen) {
-    toonMelding("Uw bewaarde gegevens konden niet gelezen worden. De app toont daarom de testgegevens.", "fout");
   }
 }
