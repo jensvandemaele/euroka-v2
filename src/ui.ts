@@ -354,7 +354,8 @@ export function bouwKop(pagina: string): void {
   kop.append(menublok);
 
   // Het menu voor een bezoeker zonder account: de homepage, de delen van de homepage en contact.
-  if (toestand.aangemeldId === null) {
+  // Op de homepage zelf staat dit menu niet.
+  if (toestand.aangemeldId === null && pagina !== "home") {
     const menu = metId(maak("nav", "mx-auto grid max-w-5xl grid-cols-2 gap-2 px-4 pb-4 sm:grid-cols-5", ""), "navigatie");
     menu.setAttribute("aria-label", "Hoofdmenu");
     for (const [naam, tekst, adres] of BEZOEKERSMENU) {
