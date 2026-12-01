@@ -21,6 +21,7 @@ export async function startPagina(pagina: string, koppel: () => void, maakLeeg: 
   if (aanmelding.soort === "fout") {
     bouwKop(pagina);
     pasWeergaveToe();
+    klaarMetLaden();
     toonMelding(aanmelding.reden, "fout");
     return;
   }
@@ -47,6 +48,7 @@ export async function startPagina(pagina: string, koppel: () => void, maakLeeg: 
     if (geladen.soort === "fout") {
       bouwKop(pagina);
       pasWeergaveToe();
+      klaarMetLaden();
       toonMelding(geladen.reden, "fout");
       return;
     }
@@ -80,6 +82,9 @@ export async function startPagina(pagina: string, koppel: () => void, maakLeeg: 
     }
   }
 
+  // Vanaf hier gebeurt alles in één keer, zonder te wachten: de browser toont de pagina pas als ook
+  // teken() klaar is. Zo verschijnt alles samen, en blijft de pagina zichtbaar als er iets misloopt.
+  klaarMetLaden();
   toestand.tekenPagina = teken;
   bouwKop(pagina);
   bouwDialoog();
@@ -94,4 +99,9 @@ export async function startPagina(pagina: string, koppel: () => void, maakLeeg: 
   if (melding !== "") {
     toonMelding(melding, "goed");
   }
+}
+
+// Haalt "Even laden…" weg: de pagina is getekend en mag nu in één keer verschijnen.
+function klaarMetLaden(): void {
+  document.body.classList.remove("laden");
 }
