@@ -22,8 +22,9 @@
   <a href="#inhoud" class="knop sr-only focus:not-sr-only">Naar de inhoud</a>
 
   <!-- De kop: leeg in de HTML, gevuld door bouwKop() in src/ui.ts -->
-  <!-- Zolang de kop leeg is (JavaScript bouwt hem), houden we al zijn hoogte vrij: zo springt de pagina niet (CLS). -->
-  <header id="kop" class="border-b border-rand [&:empty]:min-h-[221px] sm:[&:empty]:min-h-[97px]"></header>
+  <!-- De kop voor een bezoeker staat hier al in de HTML: zo is hij meteen zichtbaar (snellere Speed Index).
+       bouwKop() in src/ui.ts bouwt hem daarna opnieuw op, met dezelfde inhoud (of het app-menu als je aangemeld bent). -->
+  <header id="kop" class="border-b border-rand"><div class="mx-auto grid max-w-5xl grid-cols-[1fr_auto] items-center gap-x-4 px-4"><a class="justify-self-start py-5" href="index.html" aria-label="Euroka, naar de homepage"><img class="h-14 w-auto" src="/img/euroka-liggend.webp" alt="Euroka" width="658" height="240"></a><div class="col-span-2 pb-5 sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:pb-0" id="kop-knoppen"><div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center"><button class="knop-stil" type="button" id="knop-weergave">Seniorenweergave</button><a class="knop w-full sm:w-auto" id="knop-naar-aanmelden" href="login.html">Aanmelden</a></div></div></div></header>
 
   <main id="inhoud">
     <div class="mx-auto max-w-5xl px-4">
