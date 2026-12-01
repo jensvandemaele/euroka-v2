@@ -6,7 +6,7 @@ Duo 3 (Jens en Afaf), Syntra West, Full Stack Development.
 
 | Testreeks | Resultaat | Waar en hoe uitgevoerd |
 |---|---|---|
-| Functionele tests van de frontend | 109 van 109 geslaagd | Chromium 158 (headless, Linux), automatisch met Playwright, 1 december 2026 |
+| Functionele tests van de frontend | 120 van 120 geslaagd | Chromium 158 (headless, Linux), automatisch met Playwright, 1 december 2026 |
 | Responsiviteit en grootte van knoppen | 144 van 144 metingen in orde | idem; 6 breedtes, 2 weergaven, 12 toestanden |
 | Database: structuur, testgegevens en 25 query's | alles loopt zonder fout; elk resultaat komt overeen met het commentaar "Verwacht" | PostgreSQL 16.15 (Linux), met `psql` |
 | Database: integriteitsregels | 14 van 14 foute opdrachten worden geweigerd | idem |
@@ -165,7 +165,8 @@ Elke test voert de stappen uit in een echte browser en leest daarna de tekst op 
 | C08 | Het nieuwe bericht staat bovenaan in 'Uw berichten' met status nieuw | Geslaagd |
 | C09 | Het formulier is weer leeg, de teller staat op 0 | Geslaagd |
 | C10 | maxlength van het bericht is 2000 | Geslaagd |
-| C11 | Afmelden maakt het contactformulier leeg | Geslaagd |
+| C11 | Afmelden gaat naar het aanmeldscherm, met de melding 'U bent afgemeld.' | Geslaagd |
+| C11b | Zonder account: het contactformulier is leeg | Geslaagd |
 | C12 | Zonder account: contactscherm met knop 'Terug naar aanmelden', zonder 'Uw berichten' | Geslaagd |
 | C13 | Bericht van een bezoeker is bewaard zonder gebruiker (gebruikerId null) | Geslaagd |
 | C14 | Terug naar aanmelden | Geslaagd |
@@ -174,7 +175,7 @@ Elke test voert de stappen uit in een echte browser en leest daarna de tekst op 
 
 | Nr | Test | Resultaat |
 |---|---|---|
-| H01 | Na herladen nog aangemeld, op het overzicht | Geslaagd |
+| H01 | Na herladen nog aangemeld, op dezelfde pagina | Geslaagd |
 | H02 | Na herladen zijn de berichten bewaard | Geslaagd |
 
 **Weergave**
@@ -209,6 +210,21 @@ Elke test voert de stappen uit in een echte browser en leest daarna de tekst op 
 | L14 | Rekening van Andre zonder budgetten: lege lijst | Geslaagd |
 | L15 | vasteKostenInCategorie: belastingen op rekening 2 zijn 312 + 780 per jaar = € 91,00 per maand; de gestopte krant telt niet mee | Geslaagd |
 
+**Aparte pagina's**
+
+| Nr | Test | Resultaat |
+|---|---|---|
+| P01 | Een pagina openen zonder aan te melden stuurt naar het aanmeldscherm | Geslaagd |
+| P02 | Na aanmelden: overzicht.html met de welkomstmelding | Geslaagd |
+| P03 | Wie aangemeld is en index.html opent, komt op het overzicht | Geslaagd |
+| P04 | De gekozen maand reist mee naar een andere pagina (oktober 2026) | Geslaagd |
+| P05 | Het menu toont de open pagina: alleen Budgetten is actief | Geslaagd |
+| P06 | De terugknop van de browser werkt: terug op het overzicht, nog in oktober | Geslaagd |
+| P07 | De gekozen rekening reist mee: na verbinden toont Uitgaven de gezamenlijke rekening (14 uitgaven) | Geslaagd |
+| P08 | Een andere rekening kiezen in de kop herlaadt dezelfde pagina met die rekening | Geslaagd |
+| P09 | Elke pagina heeft een eigen titel op het tabblad | Geslaagd |
+| P10 | Testgegevens terugzetten meldt af en toont de melding op het aanmeldscherm | Geslaagd |
+
 **Console**
 
 | Nr | Test | Resultaat |
@@ -219,13 +235,13 @@ Elke test voert de stappen uit in een echte browser en leest daarna de tekst op 
 
 Gemeten op 360, 375, 768, 1024, 1280 en 1920 px breed, telkens in de standaardweergave (tekst 16 px) en in de seniorenweergave met extra grote tekst (24 px, op een smartphone 21 px).
 
-Per breedte en per weergave zijn twaalf toestanden gemeten: het aanmeldscherm, het contactscherm zonder account, de zeven schermen na het aanmelden, het scherm Uitgaven met open filters en een formulier in wijziging, het bevestigingsscherm, en het scherm Budgetten met een budget in wijziging. Dat is 6 × 2 × 12 = 144 metingen.
+Per breedte en per weergave zijn twaalf toestanden gemeten: de aanmeldpagina, de contactpagina zonder account, de zeven pagina's na het aanmelden, het scherm Uitgaven met open filters en een formulier in wijziging, het bevestigingsscherm, en het scherm Budgetten met een budget in wijziging. Dat is 6 × 2 × 12 = 144 metingen.
 
 | Controle | Resultaat |
 |---|---|
 | De pagina scrolt niet horizontaal | 144 van 144 in orde |
 | Geen enkel zichtbaar element steekt buiten het scherm | 144 van 144 in orde |
-| Elke knop, elk veld, elke keuzelijst en het tekstvak is minstens 44 px hoog en breed | 144 van 144 in orde; het kleinste element is 48 px hoog |
+| Elke knop, elke link in het menu, elk veld, elke keuzelijst en het tekstvak is minstens 44 px hoog en breed | 144 van 144 in orde; het kleinste element is 48 px hoog |
 
 De schermafbeeldingen in `docs/schermafbeeldingen/` tonen het resultaat op 1280 px (desktop), 768 px (tablet) en 375 px (smartphone).
 

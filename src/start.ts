@@ -1,117 +1,73 @@
 // start.ts
-// Het beginpunt van de app: index.html laadt alleen dit bestand, en dit bestand importeert
-// de schermen. Het tekent alle schermen, koppelt alle klikken en start de app.
+// Wat elke pagina doet bij het laden: nakijken wie aangemeld is, de keuze van rekening en
+// maand terughalen, de kop en het bevestigingsscherm bouwen, en het scherm tekenen.
+// Elk startbestand (pagina-….ts) roept startPagina aan met de functies van zijn eigen scherm.
 
-import { laadSessie } from "./data";
-import { startMaand, vandaag } from "./logica";
+import { haalMelding, laadKeuze, laadSessie } from "./data";
+import { leesMaand, maandVan, rekeningenVan, startMaand, vandaag } from "./logica";
 import {
-  bijKlik, element, gestart, leesVeld, pasWeergaveToe, SCHERMEN, sluitDialoog, tekenKop, toestand,
-  toonAangemeld, toonMelding, toonScherm, verbergMelding, wisselWeergave,
+  bouwDialoog, bouwKop, gaNaar, gestart, pasTekstgrootteToe, pasWeergaveToe, tekenKop, toestand, toonMelding,
 } from "./ui";
-import { koppelAanmelden, startSessie } from "./scherm-aanmelden";
-import { koppelBudgetten, leegBudgetFormulier, tekenBudgetten } from "./scherm-budgetten";
-import { koppelContact, leegContactFormulier, tekenContact } from "./scherm-contact";
-import { koppelInkomsten, leegInkomstFormulier, tekenInkomsten } from "./scherm-inkomsten";
-import { koppelInstellingen, leegVertrouwenFormulier, tekenInstellingen } from "./scherm-instellingen";
-import { koppelOverzicht, tekenOverzicht } from "./scherm-overzicht";
-import { koppelRekening, tekenRekening } from "./scherm-rekening";
-import {
-  koppelUitgaven, leegUitgaveFormulier, leegVastFormulier, tekenUitgaven, tekenVasteKosten,
-} from "./scherm-uitgaven";
 
-// ---------- Alles tekenen ----------
+// Start één pagina.
+// - pagina: de naam van de pagina, bijvoorbeeld "budgetten" ("aanmelden" is index.html)
+// - koppel: hangt de formulieren en knoppen van de pagina aan hun functie
+// - maakLeeg: zet de formulieren van de pagina in hun beginstand
+// - teken: tekent het scherm met de gegevens van nu
+export function startPagina(pagina: string, koppel: () => void, maakLeeg: () => void, teken: () => void): void {
+  const aangemeldId = laadSessie();
+  const gebruiker = toestand.gegevens.gebruikers.find((g) => g.id === aangemeldId);
 
-// Tekent alle schermen opnieuw met de gegevens van nu.
-// Het contactscherm werkt ook zonder aanmelden; de andere schermen niet.
-export function tekenAlles(): void {
-  tekenContact();
-  if (toestand.aangemeldId === null || toestand.rekeningId === null) {
+  // Businessregel 5: zonder aanmelden zie je alleen het aanmeldscherm en het contactscherm.
+  if (gebruiker === undefined && pagina !== "aanmelden" && pagina !== "contact") {
+    gaNaar("aanmelden");
     return;
   }
-  tekenKop();
-  tekenOverzicht();
-  tekenInkomsten();
-  tekenUitgaven();
-  tekenVasteKosten();
-  tekenBudgetten();
-  tekenRekening();
-  tekenInstellingen();
-}
+  // Wie al aangemeld is, hoeft het aanmeldscherm niet meer te zien.
+  if (gebruiker !== undefined && pagina === "aanmelden") {
+    gaNaar("overzicht");
+    return;
+  }
 
-// ---------- Klikken en formulieren koppelen ----------
+  if (gebruiker !== undefined) {
+    toestand.aangemeldId = gebruiker.id;
+    toestand.weergave = gebruiker.weergave;
+    pasTekstgrootteToe(gebruiker.tekstgrootte);
 
-function koppelAlles(): void {
-  // Elk scherm koppelt zijn eigen formulieren en knoppen.
-  koppelAanmelden();
-  koppelOverzicht();
-  koppelInkomsten();
-  koppelUitgaven();
-  koppelBudgetten();
-  koppelRekening();
-  koppelInstellingen();
-  koppelContact();
-
-  bijKlik("knop-weergave", wisselWeergave);
-
-  // De knoppen van het menu.
-  for (const scherm of SCHERMEN) {
-    if (scherm !== "aanmelden") {
-      bijKlik(`nav-${scherm}`, () => {
-        verbergMelding();
-        toonScherm(scherm);
-      });
+    // De rekening en de maand van de vorige pagina. Heeft de gebruiker geen toegang (meer)
+    // tot die rekening, dan nemen we zijn eerste rekening.
+    const keuze = laadKeuze();
+    const rekeningen = rekeningenVan(toestand.gegevens, gebruiker.id);
+    const gekozen = rekeningen.find((r) => r.id === keuze.rekeningId);
+    if (gekozen !== undefined) {
+      toestand.rekeningId = gekozen.id;
+    } else if (rekeningen.length > 0) {
+      toestand.rekeningId = rekeningen[0].id;
+    }
+    if (keuze.maand !== "") {
+      toestand.gekozenMaand = leesMaand(keuze.maand, vandaag());
+    } else if (toestand.rekeningId !== null) {
+      toestand.gekozenMaand = startMaand(toestand.gegevens, toestand.rekeningId, vandaag());
+    } else {
+      toestand.gekozenMaand = maandVan(vandaag());
     }
   }
 
-  // Het bevestigingsscherm: eerst sluiten, dan de actie uitvoeren.
-  // De actie mag zelf een nieuw bevestigingsscherm openen.
-  bijKlik("dialoog-ja", () => {
-    const actie = toestand.dialoogActie;
-    sluitDialoog();
-    if (actie !== null) {
-      actie();
-    }
-  });
-  bijKlik("dialoog-nee", sluitDialoog);
-
-  // Een andere rekening kiezen in de kop.
-  element("kies-rekening").addEventListener("input", () => {
-    const gekozen = Number(leesVeld("kies-rekening"));
-    toestand.rekeningId = gekozen;
-    toestand.gekozenMaand = startMaand(toestand.gegevens, gekozen, vandaag());
-    leegUitgaveFormulier();
-    leegInkomstFormulier();
-    leegVastFormulier();
-    leegBudgetFormulier();
-    tekenAlles();
-  });
-}
-
-// ---------- De app starten ----------
-
-function startApp(): void {
-  koppelAlles();
+  toestand.tekenPagina = teken;
+  bouwKop(pagina);
+  bouwDialoog();
   pasWeergaveToe();
-  leegUitgaveFormulier();
-  leegInkomstFormulier();
-  leegVastFormulier();
-  leegBudgetFormulier();
-  leegVertrouwenFormulier();
-  leegContactFormulier();
+  koppel();
+  maakLeeg();
+  tekenKop();
+  teken();
 
-  // Was er nog iemand aangemeld, dan gaan we meteen naar het overzicht.
-  const vorigeId = laadSessie();
-  const gebruiker = toestand.gegevens.gebruikers.find((g) => g.id === vorigeId);
-  if (gebruiker !== undefined) {
-    startSessie(gebruiker);
-  } else {
-    toonAangemeld(false);
-    tekenContact();
-    toonScherm("aanmelden");
+  // Een melding die de vorige pagina klaarzette, bijvoorbeeld "Welkom, Maria."
+  const melding = haalMelding();
+  if (melding !== "") {
+    toonMelding(melding, "goed");
   }
   if (gestart.teruggevallen) {
     toonMelding("Uw bewaarde gegevens konden niet gelezen worden. De app toont daarom de testgegevens.", "fout");
   }
 }
-
-startApp();

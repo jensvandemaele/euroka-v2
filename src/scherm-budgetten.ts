@@ -123,7 +123,7 @@ export function tekenBudgetten(): void {
       .map((c): [string, string] => [String(c.id), `${c.naam} (${c.soort})`])));
   vulVeld("budget-categorie", gekozenCategorie === "" ? "1" : gekozenCategorie);
 
-  tekenMaandknoppen();
+  tekenMaandknoppen("budget-volgende");
   element("budget-maand").textContent = formatteerMaand(toestand.gekozenMaand);
 
   const budgetten = budgettenVanMaand(toestand.gegevens, huidigeRekeningId, toestand.gekozenMaand);

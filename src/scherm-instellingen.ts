@@ -6,9 +6,8 @@ import { bewaarGegevens, maakTestgegevens } from "./data";
 import { controleerTekst, leesBedrag, volgendId } from "./logica";
 import {
   bewaarEnTeken, bijKlik, bijVerzenden, element, focusOp, huidigeGebruiker, leesVeld, maak, maakRij,
-  openDialoog, pasTekstgrootteToe, toestand, toon, toonFout, toonMelding, vulVeld,
+  meldAf, openDialoog, pasTekstgrootteToe, toestand, toon, toonFout, toonMelding, vulVeld,
 } from "./ui";
-import { meldAf } from "./scherm-aanmelden";
 
 // Bij wijzigen onthouden we welke rij in het formulier staat. null betekent: een nieuwe rij.
 let bewerkVertrouwenId: number | null = null;
@@ -132,12 +131,11 @@ function zetTestgegevensTerug(): void {
     "", "Ja, terugzetten", () => {
       toestand.gegevens = maakTestgegevens();
       const resultaat = bewaarGegevens(toestand.gegevens);
-      meldAf();
-      if (resultaat.soort === "ok") {
-        toonMelding("De testgegevens zijn teruggezet.", "goed");
-      } else {
+      if (resultaat.soort === "fout") {
         toonMelding(resultaat.reden, "fout");
+        return;
       }
+      meldAf("De testgegevens zijn teruggezet. U bent afgemeld.");
     });
 }
 

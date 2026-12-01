@@ -1,15 +1,14 @@
 // ui.ts
-// Wat alle schermen delen: de toestand van de app, hulpfuncties voor de pagina,
-// het bevestigingsscherm, de twee weergaven en het wisselen van scherm en maand.
-// Elk scherm heeft een eigen bestand (scherm-….ts); start.ts koppelt alles en start de app.
-// De berekeningen zelf staan in logica.ts, de gegevens in data.ts.
+// Wat alle pagina's delen: de toestand van de app, hulpfuncties voor de pagina, de kop met
+// het menu, het bevestigingsscherm, de twee weergaven en het wisselen van pagina en maand.
+// Elke pagina heeft een eigen HTML-bestand, een startbestand (pagina-….ts) en een
+// schermbestand (scherm-….ts). De berekeningen staan in logica.ts, de gegevens in data.ts.
 
 import type { Gebruiker, Gegevens, Tekstgrootte, Weergave } from "./types";
-import { bewaarGegevens, bewaarWeergave, laadGegevens, laadWeergave } from "./data";
-import { leesMaand, maandVan, rekeningenVan, vandaag } from "./logica";
-import { tekenBudgetten } from "./scherm-budgetten";
-import { tekenOverzicht } from "./scherm-overzicht";
-import { tekenAlles } from "./start";
+import {
+  bewaarGegevens, bewaarKeuze, bewaarMelding, bewaarSessie, bewaarWeergave, laadGegevens, laadWeergave,
+} from "./data";
+import { leesMaand, maandVan, rekeningenVan, startMaand, vandaag } from "./logica";
 
 // ---------- De toestand van de app ----------
 
@@ -24,6 +23,7 @@ interface Toestand {
   gekozenMaand: string;
   weergave: Weergave;                // standaard, of de seniorenweergave
   dialoogActie: (() => void) | null; // wat er gebeurt bij "ja" in het bevestigingsscherm
+  tekenPagina: () => void;           // tekent het scherm van de pagina die open staat
 }
 
 export const toestand: Toestand = {
@@ -33,9 +33,19 @@ export const toestand: Toestand = {
   gekozenMaand: maandVan(vandaag()),
   weergave: laadWeergave(),
   dialoogActie: null,
+  tekenPagina: () => {},
 };
 
-export const SCHERMEN = ["aanmelden", "overzicht", "inkomsten", "uitgaven", "budgetten", "rekening", "instellingen", "contact"];
+// De pagina's van het menu, in volgorde. Elk paar is een tuple: [naam van het bestand, tekst].
+const MENU: [string, string][] = [
+  ["overzicht", "Overzicht"],
+  ["inkomsten", "Inkomsten"],
+  ["uitgaven", "Uitgaven en vaste kosten"],
+  ["budgetten", "Budgetten"],
+  ["rekening", "Zichtrekening"],
+  ["instellingen", "Instellingen"],
+  ["contact", "Contact"],
+];
 
 // ---------- Hulpfuncties voor de pagina ----------
 
@@ -43,7 +53,7 @@ export const SCHERMEN = ["aanmelden", "overzicht", "inkomsten", "uitgaven", "bud
 export function element(id: string): HTMLElement {
   const gevonden = document.getElementById(id);
   if (gevonden === null) {
-    throw new Error(`Het element met id "${id}" ontbreekt in index.html.`);
+    throw new Error(`Het element met id "${id}" ontbreekt op deze pagina.`);
   }
   return gevonden;
 }
@@ -196,10 +206,11 @@ export function huidigeGebruiker(): Gebruiker | undefined {
   return toestand.gegevens.gebruikers.find((g) => g.id === toestand.aangemeldId);
 }
 
-// Bewaart de gegevens en tekent alles opnieuw. Geeft false als bewaren mislukte.
+// Bewaart de gegevens en tekent de pagina opnieuw. Geeft false als bewaren mislukte.
 export function bewaarEnTeken(bevestiging: string): boolean {
   const resultaat = bewaarGegevens(toestand.gegevens);
-  tekenAlles();
+  tekenKop();
+  toestand.tekenPagina();
   if (resultaat.soort === "fout") {
     toonMelding(resultaat.reden, "fout");
     return false;
@@ -249,34 +260,108 @@ export function wisselWeergave(): void {
     : "De standaardweergave staat aan.");
 }
 
-// ---------- Schermen wisselen ----------
+// ---------- Van pagina wisselen ----------
 
-// Toont één scherm en verbergt de andere.
-export function toonScherm(naam: string): void {
-  for (const scherm of SCHERMEN) {
-    toon(`scherm-${scherm}`, scherm === naam);
-    if (scherm !== "aanmelden") {
-      const knop = element(`nav-${scherm}`);
-      knop.classList.toggle("navknop-actief", scherm === naam);
-      if (scherm === naam) {
-        knop.setAttribute("aria-current", "page");
-      } else {
-        knop.removeAttribute("aria-current");
+// Gaat naar een andere pagina. Het aanmeldscherm is index.html, de andere heten zoals hun scherm.
+export function gaNaar(pagina: string): void {
+  location.href = pagina === "aanmelden" ? "index.html" : `${pagina}.html`;
+}
+
+// Meldt af en gaat naar het aanmeldscherm, dat de melding toont.
+export function meldAf(melding: string): void {
+  bewaarSessie(null);
+  bewaarKeuze(null, "");
+  bewaarMelding(melding);
+  gaNaar("aanmelden");
+}
+
+// Geeft een element een id en geeft het terug, zodat je het meteen kan gebruiken.
+function metId(nieuw: HTMLElement, id: string): HTMLElement {
+  nieuw.setAttribute("id", id);
+  return nieuw;
+}
+
+// ---------- De kop en het menu ----------
+
+// Bouwt de kop van de pagina: het logo, de knop voor de weergave en, voor wie aangemeld is,
+// de keuzelijst met rekeningen, de knop Afmelden en het menu. De kop staat zo maar één keer
+// in de code, niet in elk HTML-bestand. pagina is de pagina die open staat.
+export function bouwKop(pagina: string): void {
+  const kop = element("kop");
+  kop.replaceChildren();
+  const rij = maak("div", "mx-auto flex max-w-5xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between", "");
+  const logo = maak("img", "h-14 w-auto self-start sm:self-center", "");
+  logo.setAttribute("src", "img/euroka-liggend.png");
+  logo.setAttribute("alt", "Euroka");
+  logo.setAttribute("width", "658");
+  logo.setAttribute("height", "240");
+  rij.append(logo);
+
+  const rechts = maak("div", "flex flex-col gap-3 sm:flex-row sm:items-end", "");
+  rechts.append(metId(maakKnop("Seniorenweergave", "knop-tweede", wisselWeergave), "knop-weergave"));
+  if (toestand.aangemeldId !== null) {
+    const blok = maak("div", "", "");
+    const label = maak("label", "label", "Rekening");
+    label.setAttribute("for", "kies-rekening");
+    blok.append(label);
+    const lijst = metId(maak("select", "veld", ""), "kies-rekening");
+    lijst.addEventListener("input", () => kiesRekening(pagina));
+    blok.append(lijst);
+    rechts.append(blok);
+    rechts.append(metId(maakKnop("Afmelden", "knop-tweede", () => meldAf("U bent afgemeld.")), "knop-afmelden"));
+  }
+  rij.append(rechts);
+  kop.append(rij);
+
+  // Het menu: gewone links. De pagina die open staat, krijgt de amberkleur.
+  if (toestand.aangemeldId !== null) {
+    const menu = metId(maak("nav", "mx-auto grid max-w-5xl grid-cols-2 gap-2 px-4 pb-4 sm:grid-cols-4 lg:grid-cols-7", ""), "navigatie");
+    menu.setAttribute("aria-label", "Hoofdmenu");
+    for (const [naam, tekst] of MENU) {
+      const link = metId(maak("a", naam === pagina ? "navknop navknop-actief" : "navknop", tekst), `nav-${naam}`);
+      link.setAttribute("href", `${naam}.html`);
+      if (naam === pagina) {
+        link.setAttribute("aria-current", "page");
       }
+      menu.append(link);
     }
+    kop.append(menu);
   }
 }
 
-// Zet de app in de toestand "aangemeld" of "niet aangemeld".
-export function toonAangemeld(isAangemeld: boolean): void {
-  element("kop-aangemeld").classList.toggle("hidden", !isAangemeld);
-  element("kop-aangemeld").classList.toggle("flex", isAangemeld);
-  element("navigatie").classList.toggle("hidden", !isAangemeld);
-  element("navigatie").classList.toggle("grid", isAangemeld);
+// Een andere rekening kiezen: onthouden, en de pagina opnieuw laden met die rekening.
+function kiesRekening(pagina: string): void {
+  const gekozen = Number(leesVeld("kies-rekening"));
+  bewaarKeuze(gekozen, startMaand(toestand.gegevens, gekozen, vandaag()));
+  gaNaar(pagina);
 }
 
-// ---------- De kop: rekening kiezen ----------
+// Bouwt het bevestigingsscherm in het lege element met id "dialoog" en koppelt de twee knoppen.
+// "Ja" sluit eerst het scherm en voert dan de bewaarde actie uit; die actie mag zelf
+// een nieuw bevestigingsscherm openen.
+export function bouwDialoog(): void {
+  const kaart = maak("div", "kaart verschijn w-full max-w-lg", "");
+  kaart.setAttribute("role", "alertdialog");
+  kaart.setAttribute("aria-modal", "true");
+  kaart.setAttribute("aria-labelledby", "dialoog-titel");
+  kaart.setAttribute("aria-describedby", "dialoog-tekst");
+  kaart.append(metId(maak("h2", "kop-klein", ""), "dialoog-titel"));
+  kaart.append(metId(maak("p", "mt-3", ""), "dialoog-tekst"));
+  kaart.append(metId(maak("p", "mt-3 hidden rounded-xl border-2 border-amber p-4 font-bold", ""), "dialoog-extra"));
+  const knoppen = maak("div", "mt-6 flex flex-col gap-3 sm:flex-row", "");
+  knoppen.append(metId(maakKnop("", "knop grow", () => {
+    const actie = toestand.dialoogActie;
+    sluitDialoog();
+    if (actie !== null) {
+      actie();
+    }
+  }), "dialoog-ja"));
+  knoppen.append(metId(maakKnop("Nee, annuleren", "knop-tweede grow", sluitDialoog), "dialoog-nee"));
+  kaart.append(knoppen);
+  element("dialoog").replaceChildren(kaart);
+}
 
+// Vult de keuzelijst met de rekeningen van wie aangemeld is.
 export function tekenKop(): void {
   if (toestand.aangemeldId === null) {
     return;
@@ -288,18 +373,16 @@ export function tekenKop(): void {
 
 // ---------- Vorige en volgende maand ----------
 
-// De knoppen "Vorige maand" en "Volgende maand" staan op het overzicht en bij de budgetten.
-// Terug kan altijd; vooruit kan tot de maand van vandaag.
-export function tekenMaandknoppen(): void {
-  const isNieuwste = toestand.gekozenMaand >= maandVan(vandaag());
-  zetUit("overzicht-volgende", isNieuwste);
-  zetUit("budget-volgende", isNieuwste);
+// De knop "Volgende maand" staat op het overzicht en bij de budgetten. Terug kan altijd;
+// vooruit kan tot de maand van vandaag. idVolgende is het id van de knop op deze pagina.
+export function tekenMaandknoppen(idVolgende: string): void {
+  zetUit(idVolgende, toestand.gekozenMaand >= maandVan(vandaag()));
 }
 
-// Kiest een andere maand en tekent de twee schermen die van de maand afhangen.
+// Kiest een andere maand, onthoudt ze voor de andere pagina's en tekent de pagina opnieuw.
 export function kiesMaand(maand: string): void {
   toestand.gekozenMaand = leesMaand(maand, vandaag());
+  bewaarKeuze(toestand.rekeningId, toestand.gekozenMaand);
   verbergMelding();
-  tekenOverzicht();
-  tekenBudgetten();
+  toestand.tekenPagina();
 }

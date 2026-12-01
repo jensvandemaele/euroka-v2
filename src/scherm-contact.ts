@@ -7,8 +7,8 @@ import {
   controleerBericht, controleerEmailVorm, controleerTekst, formatteerDatum, vandaag, volgendId,
 } from "./logica";
 import {
-  bewaarEnTeken, bijKlik, bijVerzenden, element, focusOp, huidigeGebruiker, leesVeld, maak, toestand, toon,
-  toonFout, toonScherm, verbergMelding, vulVeld,
+  bewaarEnTeken, bijVerzenden, element, focusOp, huidigeGebruiker, leesVeld, maak, toestand, toon,
+  toonFout, vulVeld,
 } from "./ui";
 
 // De tekst die de gebruiker ziet bij elk onderwerp.
@@ -112,12 +112,8 @@ function verwerkContactFormulier(): void {
   bewaarEnTeken("Uw bericht is bewaard. Dit is een demo: het wordt niet echt verstuurd.");
 }
 
-// Koppelt het formulier, de teller en de knop van dit scherm.
+// Koppelt het formulier en de teller van dit scherm.
 export function koppelContact(): void {
   bijVerzenden("formulier-contact", verwerkContactFormulier);
   element("contact-bericht").addEventListener("input", tekenContactTeller);
-  bijKlik("contact-terug", () => {
-    verbergMelding();
-    toonScherm("aanmelden");
-  });
 }

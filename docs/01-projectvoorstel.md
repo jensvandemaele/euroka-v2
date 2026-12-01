@@ -59,7 +59,7 @@ Alle gegevens in dit document en in de app zijn fictief.
 
 | Technologie | Waarom | Waarvoor | Hoe ze samenwerkt met de rest |
 |---|---|---|---|
-| HTML | De structuur van elke webpagina | Eén pagina `index.html` met een sectie per scherm | De scripts zoeken elementen op hun `id` |
+| HTML | De structuur van elke webpagina | Acht pagina's, elk een eigen HTML-bestand | De scripts zoeken elementen op hun `id`; de kop en het menu bouwt `ui.ts` |
 | Tailwind CSS v4 | Snel een consistente, responsieve stijl | Kleuren, lettertypes, rasters en breekpunten | De Tailwind-plugin van Vite leest `index.html` en `src/` en maakt de CSS |
 | Vite | De CSS en de JavaScript bundelen | `npm run dev` om te werken, `npm run bouw` om de map `dist` te maken | Leest `index.html`, volgt `src/start.ts` en `src/input.css` |
 | TypeScript | Fouten vinden vóór de browser ze toont | Alle logica: gegevens, berekeningen, validatie, schermen | `tsc` kijkt na; Vite zet de modules om en bundelt ze |
@@ -76,7 +76,7 @@ We gebruiken alleen de leerstof van de cursus: TypeScript tot en met hoofdstuk 1
 
 ```
 Browser
-  index.html            de ene pagina met alle schermen
+  index.html en zeven andere pagina's, elk met een eigen scherm
   dist/assets/*.css     de stijl (gebundeld door Vite met Tailwind)
   dist/assets/*.js      de logica (gebundeld door Vite)
   localStorage          de gesimuleerde gegevens

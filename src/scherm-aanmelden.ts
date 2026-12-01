@@ -1,34 +1,26 @@
 // scherm-aanmelden.ts
-// Scherm 1: aanmelden, een account maken en afmelden. Aanmelden is gesimuleerd.
+// Het aanmeldscherm (index.html): aanmelden en een account maken. Aanmelden is gesimuleerd.
 
 import type { Controle, Gebruiker, Rekening } from "./types";
-import { bewaarSessie, bewaarWeergave, TEST_WACHTWOORD } from "./data";
+import { bewaarGegevens, bewaarKeuze, bewaarMelding, bewaarSessie, bewaarWeergave, TEST_WACHTWOORD } from "./data";
 import {
-  controleerEmail, controleerTekst, maakKoppelcode, maandVan, rekeningenVan, startMaand, vandaag,
-  volgendId,
+  controleerEmail, controleerTekst, maakKoppelcode, maandVan, rekeningenVan, startMaand, vandaag, volgendId,
 } from "./logica";
-import {
-  bewaarEnTeken, bijKlik, bijVerzenden, focusOp, leesVeld, pasTekstgrootteToe, pasWeergaveToe, toestand,
-  toonAangemeld, toonFout, toonMelding, toonScherm, verbergMelding, vulVeld,
-} from "./ui";
-import { leegContactFormulier, tekenContact } from "./scherm-contact";
-import { tekenAlles } from "./start";
+import { bijVerzenden, focusOp, gaNaar, leesVeld, toestand, toonFout, vulVeld } from "./ui";
 
-// Meldt een gebruiker aan en kiest zijn eerste rekening.
-export function startSessie(gebruiker: Gebruiker): void {
-  toestand.aangemeldId = gebruiker.id;
+// Meldt een gebruiker aan: onthoudt wie het is, kiest zijn eerste rekening en de maand
+// waarmee het overzicht opent, zet de welkomstmelding klaar en gaat naar het overzicht.
+function startSessie(gebruiker: Gebruiker, welkom: string): void {
   bewaarSessie(gebruiker.id);
+  bewaarWeergave(gebruiker.weergave);
   const rekeningen = rekeningenVan(toestand.gegevens, gebruiker.id);
-  toestand.rekeningId = rekeningen.length > 0 ? rekeningen[0].id : null;
-  toestand.gekozenMaand = toestand.rekeningId === null ? maandVan(vandaag()) : startMaand(toestand.gegevens, toestand.rekeningId, vandaag());
-  toestand.weergave = gebruiker.weergave;
-  bewaarWeergave(toestand.weergave);
-  pasWeergaveToe();
-  pasTekstgrootteToe(gebruiker.tekstgrootte);
-  toonAangemeld(true);
-  leegContactFormulier();
-  tekenAlles();
-  toonScherm("overzicht");
+  if (rekeningen.length > 0) {
+    bewaarKeuze(rekeningen[0].id, startMaand(toestand.gegevens, rekeningen[0].id, vandaag()));
+  } else {
+    bewaarKeuze(null, maandVan(vandaag()));
+  }
+  bewaarMelding(welkom);
+  gaNaar("overzicht");
 }
 
 function meldAan(): void {
@@ -42,8 +34,7 @@ function meldAan(): void {
   }
   toonFout("fout-aanmelden", "");
   vulVeld("aanmeld-wachtwoord", "");
-  startSessie(gebruiker);
-  toonMelding(`Welkom, ${gebruiker.voornaam}. U bent aangemeld.`, "goed");
+  startSessie(gebruiker, `Welkom, ${gebruiker.voornaam}. U bent aangemeld.`);
 }
 
 function maakAccount(): void {
@@ -89,34 +80,17 @@ function maakAccount(): void {
   toestand.gegevens.rekeningen.push(rekening);
   toestand.gegevens.toegangen.push({ gebruikerId: gebruiker.id, rekeningId: rekening.id, rol: "eigenaar", sinds: vandaag() });
 
-  vulVeld("registreer-voornaam", "");
-  vulVeld("registreer-naam", "");
-  vulVeld("registreer-email", "");
-  startSessie(gebruiker);
-  bewaarEnTeken(`Welkom, ${voornaam}. Uw account en uw zichtrekening zijn gemaakt.`);
+  // Eerst bewaren: de volgende pagina leest de gegevens opnieuw uit localStorage.
+  const resultaat = bewaarGegevens(toestand.gegevens);
+  if (resultaat.soort === "fout") {
+    toonFout("fout-registreren", resultaat.reden);
+    return;
+  }
+  startSessie(gebruiker, `Welkom, ${voornaam}. Uw account en uw zichtrekening zijn gemaakt.`);
 }
 
-export function meldAf(): void {
-  toestand.aangemeldId = null;
-  toestand.rekeningId = null;
-  bewaarSessie(null);
-  pasTekstgrootteToe("normaal");
-  toonAangemeld(false);
-  leegContactFormulier();
-  tekenContact();
-  toonScherm("aanmelden");
-  toonMelding("U bent afgemeld.", "goed");
-}
-
-// Koppelt de formulieren en knoppen van dit scherm.
+// Koppelt de twee formulieren van dit scherm.
 export function koppelAanmelden(): void {
   bijVerzenden("formulier-aanmelden", meldAan);
   bijVerzenden("formulier-registreren", maakAccount);
-  bijKlik("knop-afmelden", meldAf);
-  // Ook zonder account kan een bezoeker naar "Contact en hulp".
-  bijKlik("knop-naar-contact", () => {
-    verbergMelding();
-    toonScherm("contact");
-    focusOp("contact-naam");
-  });
 }

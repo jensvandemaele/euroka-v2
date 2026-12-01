@@ -11,7 +11,9 @@ Een budget-app voor alle leeftijden, met een aparte seniorenweergave. In één c
 
 De knop **Seniorenweergave** rechtsboven wisselt tussen de twee. Wie aangemeld is, krijgt de keuze bij zijn account bewaard (kolom `weergave` in de tabel `gebruiker`). Maria, Roger en Godelieve starten in de seniorenweergave, Andre in de standaardweergave.
 
-## Schermen
+## Pagina's
+
+Elke pagina is een eigen HTML-bestand met een eigen adres: `index.html` (aanmelden), `overzicht.html`, `inkomsten.html`, `uitgaven.html`, `budgetten.html`, `rekening.html`, `instellingen.html` en `contact.html`.
 
 1. Aanmelden en account maken
 2. Overzicht met het cirkeldiagram, een maandkiezer met kalender, de knoppen "Vorige maand" en "Volgende maand" en een waarschuwing bij budgetten die bijna op zijn
@@ -65,13 +67,15 @@ Nodig: Node.js 20 of hoger.
 
 | Bestand | Wat staat erin |
 |---|---|
-| `index.html` | De ene pagina met alle schermen |
+| `index.html` en zeven andere `.html`-bestanden | Eén HTML-bestand per pagina. Elk bevat alleen zijn eigen scherm; de kop, het menu en het bevestigingsscherm bouwt `ui.ts` |
+| `src/pagina-….ts` | Acht startbestanden, één per pagina: geven de functies van hun scherm door aan `startPagina` |
+| `public/img/` | Het logo van Euroka. Vite kopieert de map `public` ongewijzigd naar `dist` |
 | `src/input.css` | Tailwind, de kleuren en de lettertypes (`@font-face` naar de map `fonts`) |
 | `src/types.ts` | Eén type per tabel van de database |
 | `src/data.ts` | Testgegevens, laden en bewaren in `localStorage`, nakijken met type guards |
 | `src/logica.ts` | Berekeningen, validatie en businessregels (raakt de pagina niet aan) |
-| `src/ui.ts` | Wat alle schermen delen: de toestand van de app, hulpfuncties voor de pagina, het bevestigingsscherm, de twee weergaven, wisselen van scherm en van maand |
-| `src/scherm-aanmelden.ts` | Aanmelden, account maken, afmelden |
+| `src/ui.ts` | Wat alle pagina's delen: de toestand van de app, hulpfuncties, de kop met het menu (`bouwKop`), het bevestigingsscherm (`bouwDialoog`), de twee weergaven, naar een andere pagina gaan (`gaNaar`) en van maand wisselen |
+| `src/scherm-aanmelden.ts` | Aanmelden en account maken |
 | `src/scherm-overzicht.ts` | Het overzicht met het cirkeldiagram |
 | `src/scherm-inkomsten.ts` | Inkomsten |
 | `src/scherm-uitgaven.ts` | Uitgaven (zoeken, filteren, de drie waarschuwingen) en vaste kosten |
@@ -79,13 +83,12 @@ Nodig: Node.js 20 of hoger.
 | `src/scherm-rekening.ts` | Zichtrekening, maand afsluiten, samen beheren |
 | `src/scherm-instellingen.ts` | Vertrouwenspersoon, voorkeuren, testgegevens terugzetten |
 | `src/scherm-contact.ts` | Contact en hulp |
-| `src/start.ts` | Alles tekenen, alle klikken koppelen en de app starten |
+| `src/start.ts` | `startPagina`: wat elke pagina doet bij het laden (aanmelding nakijken, keuze terughalen, kop bouwen, scherm tekenen) |
 | `vite.config.js` | De instellingen van Vite: relatieve paden en de Tailwind-plugin |
 | `.github/workflows/publiceer.yml` | Bouwt de app en zet de map `dist` op GitHub Pages bij elke push naar `main` |
 | `dist/` | Het gebouwde resultaat van `npm run bouw`: één HTML-, één CSS- en één JavaScript-bestand, plus logo en lettertypes. Staat niet in de repository (`.gitignore`) |
 | `fonts/` | De lettertypes Anton en Atkinson Hyperlegible, met hun licentie (OFL) |
 | `docs/` | Het dossier: projectvoorstel, technische documentatie, testrapport, ERD en schermafbeeldingen |
-| `img/` | Het eigen logo van Euroka: liggend voor de kop, gestapeld voor het startscherm, en het icoon voor het tabblad |
 | `database/` | De PostgreSQL-scripts en het ERD |
 | `masterprompt.md` | De opdracht waarmee de eerste versie van de app met AI gebouwd werd (negen tabellen, vijf menuknoppen); de budgetten, het contactscherm en de opsplitsing per scherm kwamen er later bij |
 
@@ -102,12 +105,25 @@ Nodig: Node.js 20 of hoger.
 
 Er is geen framework. Vite dient alleen om de CSS en de JavaScript te bundelen: geen extra plugins behalve die van Tailwind, geen omgevingsvariabelen en geen import van afbeeldingen of CSS in de code.
 
-Omdat Vite alleen modules bundelt, zijn de `.ts`-bestanden modules. Elk bestand zegt met `export` wat het deelt en met `import` wat het van een ander bestand gebruikt. `index.html` laadt nog één script, `src/start.ts`; dat importeert de schermen, die op hun beurt `ui.ts`, `logica.ts` en `data.ts` importeren.
+Omdat Vite alleen modules bundelt, zijn de `.ts`-bestanden modules. Elk bestand zegt met `export` wat het deelt en met `import` wat het van een ander bestand gebruikt.
 
-Twee dingen volgen daaruit:
+### Een HTML-bestand per pagina
 
-- **De gedeelde toestand zit in één object.** Een bestand mag een geïmporteerde variabele niet opnieuw toewijzen, maar een eigenschap van een geïmporteerd object wel. Daarom staan de gegevens, wie aangemeld is, de gekozen rekening, de gekozen maand, de weergave en de actie van het bevestigingsscherm samen in het object `toestand` in `ui.ts`. Overal staat dus `toestand.rekeningId` in plaats van `rekeningId`.
-- **Sommige bestanden importeren elkaar.** `ui.ts` gebruikt `tekenAlles` uit `start.ts`, en `start.ts` gebruikt `ui.ts`. Dat mag, omdat geen van beide de ander nodig heeft op het moment van laden: de functies worden pas aangeroepen als de app gestart is.
+Elke pagina laadt één startbestand, bijvoorbeeld `budgetten.html` laadt `src/pagina-budgetten.ts`. Dat bestand telt drie regels: het importeert `startPagina` en de functies van zijn scherm, en roept `startPagina("budgetten", koppelBudgetten, leegBudgetFormulier, tekenBudgetten)` aan. De volgorde van de imports is altijd dezelfde:
+
+```
+pagina-….ts → start.ts en scherm-….ts → ui.ts → logica.ts en data.ts → types.ts
+```
+
+Geen enkel bestand importeert een bestand dat hoger in die rij staat, dus er zijn geen kringverwijzingen.
+
+Drie dingen volgen uit de opsplitsing:
+
+- **De kop staat één keer in de code.** Zonder framework kan je een stuk HTML niet delen tussen pagina's. Daarom is de kop in elk HTML-bestand een leeg `<header id="kop">`, en bouwt `bouwKop()` in `ui.ts` er het logo, de knoppen en het menu in. Hetzelfde geldt voor het bevestigingsscherm (`bouwDialoog`). Een menuknop toevoegen is één regel in de lijst `MENU`.
+- **Wat moet blijven, staat in `localStorage`.** Bij een klik in het menu laadt de browser een nieuwe pagina en begint het script opnieuw; variabelen zijn dan weg. Wie aangemeld is, welke rekening en maand gekozen zijn, en de melding voor de volgende pagina ("Welkom, Maria") bewaart `data.ts` daarom in `localStorage` (`bewaarSessie`, `bewaarKeuze`, `bewaarMelding`). `startPagina` haalt ze bij het laden terug.
+- **Elke pagina kijkt zelf na of je aangemeld bent.** Zonder aanmelding stuurt `startPagina` je naar `index.html`; alleen het aanmeldscherm en het contactscherm zijn vrij (businessregel 5).
+
+Binnen één pagina delen de bestanden hun toestand via het object `toestand` in `ui.ts`: een bestand mag een geïmporteerde variabele niet opnieuw toewijzen, maar een eigenschap van een geïmporteerd object wel. In `toestand.tekenPagina` staat de tekenfunctie van de open pagina, zodat `bewaarEnTeken()` na elke wijziging het juiste scherm opnieuw tekent.
 
 Buiten `import` en `export` gebruikt de code alleen TypeScript uit hoofdstuk 1 tot 10 van de cursus, en SQL uit hoofdstuk 1 tot 9.
 
@@ -160,6 +176,13 @@ Deze uitbreiding is niet opnieuw les per les nagekeken. Ze gebruikt alleen wat a
 
 De maandkiezer toont in Chrome, Edge en Brave een kalender. Firefox en Safari op een computer tonen een gewoon tekstveld waarin je `2026-11` tikt; de knoppen "Vorige maand" en "Volgende maand" werken overal.
 
+### De opsplitsing in pagina's
+
+| Nieuw | Waar | Waarom |
+|---|---|---|
+| `location.href = "budgetten.html"` | `gaNaar` in `src/ui.ts` | naar een andere pagina gaan vanuit de code: na aanmelden, na afmelden, en als iemand een pagina opent zonder aangemeld te zijn |
+| de map `public` van Vite | `public/img/` | het logo staat in de kop die TypeScript opbouwt; een pad in een tekst volgt Vite niet, dus de afbeeldingen worden ongewijzigd gekopieerd |
+
 ### Wat buiten de lessen valt en toch nodig is
 
 De cursus werkt in de terminal, niet in een webpagina. Deze onderdelen staan in geen enkele les van hoofdstuk 1 tot 10, en een frontend kan niet zonder:
@@ -167,7 +190,7 @@ De cursus werkt in de terminal, niet in een webpagina. Deze onderdelen staan in 
 | Onderdeel | Waarvoor | Waar |
 |---|---|---|
 | De DOM: `document.getElementById`, `createElement`, `append`, `replaceChildren`, `textContent`, `classList`, `setAttribute`, `removeAttribute`, `style`, `addEventListener`, `preventDefault`, `value`, `focus` | de pagina lezen, tekenen en op klikken reageren | in `src/ui.ts`, de bestanden `src/scherm-….ts` en `src/start.ts`; nooit in `logica.ts` of `data.ts` |
-| `localStorage.getItem`, `setItem`, `removeItem` | gegevens bewaren zonder backend | alleen in `src/data.ts` |
+| `localStorage.getItem`, `setItem`, `removeItem` | gegevens bewaren zonder backend, en onthouden wie aangemeld is en wat gekozen is tussen twee pagina's | alleen in `src/data.ts` |
 | `Number(tekst)` en `Number.isNaN` | van een tekst een getal maken: een ingetikt bedrag, een nummer uit een keuzelijst, de dag en maand uit een datum | `src/logica.ts`, de schermbestanden en één keer in `src/data.ts` |
 | `new Date()` met `getFullYear`, `getMonth`, `getDate` | de datum van vandaag | alleen in de functie `vandaag` in `src/logica.ts` |
 
@@ -231,4 +254,4 @@ Totaal: € 0.
 
 ## Tests
 
-Het volledige testrapport staat in `docs/03-testrapport.md`: 109 functionele tests in de browser, 144 metingen voor de responsiviteit (zes breedtes, twee weergaven) en de 25 query's op PostgreSQL 16. Daar staat ook wat jullie zelf nog moeten testen op jullie eigen computers en in een tweede browser.
+Het volledige testrapport staat in `docs/03-testrapport.md`: 120 functionele tests in de browser, 144 metingen voor de responsiviteit (zes breedtes, twee weergaven) en de 25 query's op PostgreSQL 16. Daar staat ook wat jullie zelf nog moeten testen op jullie eigen computers en in een tweede browser.

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="nl-BE" id="pagina">
+<!-- Uitgaven (met zoeken en filteren) en vaste kosten.
+     De kop met het menu en het bevestigingsscherm worden opgebouwd door src/ui.ts (bouwKop en
+     bouwDialoog), zodat ze niet in elk HTML-bestand herhaald staan.
+     Het scherm zelf wordt getekend door src/scherm-uitgaven.ts; src/pagina-uitgaven.ts start de pagina. -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Euroka – Uitgaven en vaste kosten</title>
+  <meta name="description" content="Euroka is een eenvoudige budget-app voor alle leeftijden, met een seniorenweergave: zie in één cirkel wat vast is, wat u uitgaf en wat u nog kan besteden.">
+  <link rel="icon" type="image/png" href="/img/euroka-icoon.png">
+  <link rel="apple-touch-icon" href="/img/euroka-icoon.png">
+  <link rel="stylesheet" href="./src/input.css">
+</head>
+<body>
+  <a href="#inhoud" class="knop sr-only focus:not-sr-only">Naar de inhoud</a>
+
+  <!-- De kop: leeg in de HTML, gevuld door bouwKop() in src/ui.ts -->
+  <header id="kop" class="border-b border-rand"></header>
+
+  <main id="inhoud" class="mx-auto max-w-5xl px-4 py-8">
+    <!-- Hier komt een bevestiging of een foutmelding na elke actie: toonMelding() in ui.ts. -->
+    <p id="melding" class="mb-6 hidden rounded-xl border-2 p-4 font-bold" role="status" aria-live="polite"></p>
+
+    <section id="scherm-uitgaven" class="verschijn">
+      <h1 class="kop">Uitgaven en vaste kosten</h1>
+
+      <!-- Bovenaan: zoeken en filteren. Elke toets of keuze tekent de lijst opnieuw (tekenUitgaven); wisselFilters() klapt de filters open. -->
+      <div class="kaart mt-6">
+        <label class="label" for="filter-zoek">Zoek in uw uitgaven</label>
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <input class="veld grow" type="search" id="filter-zoek" placeholder="Bijvoorbeeld: supermarkt">
+          <button type="button" class="knop-tweede shrink-0" id="knop-filters" aria-expanded="false" aria-controls="filter-paneel">Filters tonen</button>
+        </div>
+        <div id="filter-paneel" class="mt-4 hidden grid-cols-1 gap-4 sm:grid-cols-3">
+          <div>
+            <label class="label" for="filter-soort">Noodzaak of vrije tijd</label>
+            <select class="veld" id="filter-soort">
+              <option value="">Alles</option>
+              <option value="noodzaak">Alleen noodzaken</option>
+              <option value="vrije tijd">Alleen vrije tijd</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="filter-categorie">Soort uitgave</label>
+            <select class="veld" id="filter-categorie"></select>
+          </div>
+          <div>
+            <label class="label" for="filter-maand">Maand</label>
+            <select class="veld" id="filter-maand"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Links de uitgaven, rechts de vaste kosten: elk met formulier, totaal en lijst -->
+      <div class="mt-6 grid gap-6 md:grid-cols-2">
+        <div>
+          <!-- Formulier uitgave: verwerkUitgaveFormulier() valideert, daarna drie controles: groot bedrag (regel 2), budget (regel 7), tekort (regel 3).
+               Eronder de teller en de lijst die tekenUitgaven() vult. -->
+          <form id="formulier-uitgave" class="kaart" novalidate>
+            <h2 class="kop-klein" id="uitgave-titel">Nieuwe uitgave</h2>
+            <div class="mt-4">
+              <label class="label" for="uitgave-omschrijving">Wat kocht u?</label>
+              <input class="veld" type="text" id="uitgave-omschrijving" placeholder="Bijvoorbeeld: bakker">
+            </div>
+            <div class="mt-4">
+              <label class="label" for="uitgave-bedrag">Bedrag in euro</label>
+              <input class="veld" type="text" inputmode="decimal" id="uitgave-bedrag" placeholder="Bijvoorbeeld: 12,50">
+            </div>
+            <div class="mt-4">
+              <label class="label" for="uitgave-categorie">Soort uitgave</label>
+              <select class="veld" id="uitgave-categorie"></select>
+            </div>
+            <div class="mt-4">
+              <label class="label" for="uitgave-datum">Datum</label>
+              <input class="veld" type="date" id="uitgave-datum">
+            </div>
+            <p id="fout-uitgave" class="foutregel hidden" role="alert"></p>
+            <div class="mt-5 flex flex-col gap-3 sm:flex-row">
+              <button type="submit" class="knop grow" id="uitgave-bewaar">Uitgave bewaren</button>
+              <button type="button" class="knop-tweede hidden" id="uitgave-annuleer">Annuleren</button>
+            </div>
+          </form>
+          <h2 class="kop-klein mt-6" id="uitgaven-teller">Uw uitgaven</h2>
+          <div id="lijst-uitgaven" class="mt-4 flex flex-col gap-3"></div>
+        </div>
+        <div>
+          <!-- Formulier vaste kost: verwerkVastFormulier(). De soort (huur, water, ...) bepaalt bij welk budget de kost telt.
+               Eronder het totaal per maand en de lijst die tekenVasteKosten() vult. -->
+          <form id="formulier-vast" class="kaart" novalidate>
+            <h2 class="kop-klein" id="vast-titel">Nieuwe vaste kost</h2>
+            <div class="mt-4">
+              <label class="label" for="vast-naam">Welke kost?</label>
+              <input class="veld" type="text" id="vast-naam" placeholder="Bijvoorbeeld: huur">
+            </div>
+            <div class="mt-4">
+              <label class="label" for="vast-categorie">Soort vaste kost</label>
+              <select class="veld" id="vast-categorie"></select>
+            </div>
+            <div class="mt-4">
+              <label class="label" for="vast-bedrag">Bedrag in euro</label>
+              <input class="veld" type="text" inputmode="decimal" id="vast-bedrag" placeholder="Bijvoorbeeld: 620">
+            </div>
+            <div class="mt-4">
+              <label class="label" for="vast-frequentie">Hoe vaak betaalt u dit?</label>
+              <select class="veld" id="vast-frequentie">
+                <option value="maandelijks">Elke maand</option>
+                <option value="jaarlijks">Eén keer per jaar</option>
+              </select>
+            </div>
+            <div class="mt-4">
+              <label class="label" for="vast-actief">Betaalt u dit nog?</label>
+              <select class="veld" id="vast-actief">
+                <option value="ja">Ja</option>
+                <option value="nee">Nee, gestopt</option>
+              </select>
+            </div>
+            <p id="fout-vast" class="foutregel hidden" role="alert"></p>
+            <div class="mt-5 flex flex-col gap-3 sm:flex-row">
+              <button type="submit" class="knop grow" id="vast-bewaar">Vaste kost bewaren</button>
+              <button type="button" class="knop-tweede hidden" id="vast-annuleer">Annuleren</button>
+            </div>
+          </form>
+          <h2 class="kop-klein mt-6" id="vast-totaal">Uw vaste kosten</h2>
+          <div id="lijst-vast" class="mt-4 flex flex-col gap-3"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Het bevestigingsscherm: leeg in de HTML, gevuld door bouwDialoog() in src/ui.ts -->
+  <div id="dialoog" class="fixed inset-0 z-10 hidden items-center justify-center bg-black/80 p-4"></div>
+
+  <footer class="mx-auto max-w-5xl px-4 pb-10 text-zacht">
+    <p>Euroka is een demo met fictieve gegevens. Niets wordt naar een server gestuurd: alles blijft in deze browser.</p>
+  </footer>
+
+  <!-- Het startbestand van deze pagina. Vite bundelt het met alles wat het importeert. -->
+  <script type="module" src="./src/pagina-uitgaven.ts"></script>
+</body>
+</html>

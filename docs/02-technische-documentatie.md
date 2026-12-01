@@ -6,7 +6,7 @@ Duo 3 (Jens en Afaf), Syntra West, Full Stack Development. Alle gegevens zijn fi
 
 | Technologie | Versie | Waarvoor | Waarom deze keuze |
 |---|---|---|---|
-| HTML | 5 | Eén pagina met een sectie per scherm | Geen router of framework nodig; een scherm tonen is de klasse `hidden` weghalen |
+| HTML | 5 | Een bestand per pagina | Elke pagina heeft een eigen adres; de terugknop van de browser werkt |
 | Vite | 8 | Bundelt de CSS en de JavaScript | Eis van de docent. Alleen als bundelaar: geen plugins behalve Tailwind, geen omgevingsvariabelen |
 | Tailwind CSS | 4 (plugin van Vite) | Stijl en responsiviteit | Kleuren en lettertypes staan één keer in `@theme`; breekpunten staan bij het element zelf |
 | TypeScript | 5.6 of hoger, `strict` | Alle logica | Types volgen de tabellen van de database; fouten komen aan het licht bij het bouwen |
@@ -25,27 +25,36 @@ Bewust niet gebruikt: een framework, `async` en `await`, een bibliotheek voor gr
 | Types | `src/types.ts` | Eén type per tabel, plus de types voor resultaten | nee |
 | Gegevens | `src/data.ts` | Testgegevens, laden en bewaren, nakijken met type guards | nee |
 | Logica | `src/logica.ts` | Berekeningen, validatie, de zeven businessregels | nee |
-| Gedeeld | `src/ui.ts` | Toestand van de app, hulpfuncties, bevestigingsscherm, weergaven, wisselen van scherm en maand | ja |
+| Gedeeld | `src/ui.ts` | Toestand van de app, hulpfuncties, kop met menu, bevestigingsscherm, weergaven, wisselen van pagina en maand | ja |
 | Schermen | `src/scherm-aanmelden.ts`, `-overzicht`, `-inkomsten`, `-uitgaven`, `-budgetten`, `-rekening`, `-instellingen`, `-contact` | Eén scherm tekenen en zijn formulieren afhandelen | ja |
-| Start | `src/start.ts` | Alles tekenen, alles koppelen, de app starten | ja |
+| Start | `src/start.ts` | `startPagina`: aanmelding nakijken, keuze terughalen, kop bouwen, scherm tekenen | ja |
+| Pagina's | `src/pagina-….ts` (acht bestanden) | Roepen `startPagina` aan met de functies van hun scherm | nee |
 
 Elk schermbestand heeft dezelfde opbouw: een functie `teken…` die het scherm opbouwt uit de gegevens, een functie `verwerk…Formulier` die leest, controleert en bewaart, en een functie `koppel…` die de formulieren en knoppen van dat scherm aan hun functie hangt.
 
 ### Modules, gebundeld door Vite
 
-`index.html` laadt één script: `<script type="module" src="./src/start.ts">`. Elk bestand zegt met `export` wat het deelt en met `import` wat het gebruikt:
+Elke pagina laadt één startbestand, bijvoorbeeld `<script type="module" src="./src/pagina-budgetten.ts">`. De imports lopen altijd in dezelfde richting:
 
 ```
-start.ts → de acht schermbestanden → ui.ts → logica.ts en data.ts → types.ts
+pagina-….ts → start.ts en scherm-….ts → ui.ts → logica.ts en data.ts → types.ts
 ```
 
-Bij `npm run bouw` volgt Vite die imports en schrijft het één JavaScript-bestand en één CSS-bestand naar `dist/assets`. De namen krijgen een code (bijvoorbeeld `index-D2aLIT7a.js`), zodat een browser na een nieuwe versie nooit een oud bestand uit zijn geheugen gebruikt.
+Bij `npm run bouw` leest Vite de acht HTML-bestanden uit `vite.config.js`, volgt de imports en schrijft per pagina een klein JavaScript-bestand plus één gedeeld bestand met de code die alle pagina's gebruiken, en één CSS-bestand. De namen krijgen een code (bijvoorbeeld `start-ROhpAQ_x.js`), zodat een browser na een nieuwe versie nooit een oud bestand uit zijn geheugen gebruikt.
 
-`ui.ts` en `start.ts` importeren elkaar (`ui.ts` roept `tekenAlles` aan, `start.ts` gebruikt de hulpfuncties). Dat werkt omdat die functies pas aangeroepen worden nadat alle bestanden geladen zijn; alleen de laatste regel van `start.ts`, `startApp()`, loopt meteen.
+### Een HTML-bestand per pagina
+
+| Vraag | Antwoord |
+|---|---|
+| Waar staat de kop met het menu? | Eén keer, in `bouwKop()` in `ui.ts`. In elk HTML-bestand staat alleen een leeg `<header id="kop">` |
+| Hoe weet een pagina wie aangemeld is? | `startPagina` leest het uit `localStorage` (`laadSessie`). Zonder aanmelding gaat het naar `index.html` |
+| Hoe blijven de gekozen rekening en maand bewaard? | `bewaarKeuze` en `laadKeuze` in `data.ts`, met een type guard zoals voor de andere gegevens |
+| Hoe verschijnt "Welkom, Maria" op de volgende pagina? | `bewaarMelding` zet de tekst klaar; `haalMelding` leest ze op de volgende pagina en gooit ze weg |
+| Hoe ga je naar een andere pagina? | Het menu bestaat uit gewone links. Vanuit de code doet `gaNaar()` het met `location.href` |
 
 ### De toestand
 
-Eén object `toestand` in `ui.ts` beschrijft waar de app staat, met zes eigenschappen: `gegevens` (alle lijsten), `aangemeldId`, `rekeningId`, `gekozenMaand`, `weergave` en `dialoogActie`. Het is een object omdat een ander bestand een geïmporteerde variabele niet opnieuw mag toewijzen, maar een eigenschap van een geïmporteerd object wel. Na elke wijziging roept een scherm `bewaarEnTeken()` aan: die bewaart de gegevens, tekent alle schermen opnieuw en toont een bevestiging of een fout.
+Eén object `toestand` in `ui.ts` beschrijft waar de pagina staat, met zeven eigenschappen: `gegevens` (alle lijsten), `aangemeldId`, `rekeningId`, `gekozenMaand`, `weergave`, `dialoogActie` en `tekenPagina` (de tekenfunctie van de open pagina). Het is een object omdat een ander bestand een geïmporteerde variabele niet opnieuw mag toewijzen, maar een eigenschap van een geïmporteerd object wel. Na elke wijziging roept een scherm `bewaarEnTeken()` aan: die bewaart de gegevens, tekent de open pagina opnieuw en toont een bevestiging of een fout.
 
 ### Een uitgave bewaren: drie controles na elkaar
 
@@ -154,6 +163,7 @@ Totaal: € 0. Er zijn geen verborgen of toekomstige kosten zolang de app een fr
 | Twee versies van de app (Euroka en Maandbalans) | Naast de opdracht gelegd. Maandbalans gebruikte leerstof buiten de grenzen (`async`, modules, Supabase, Row Level Security). Euroka werd de basis; de sterke punten van Maandbalans zijn overgenomen binnen de grenzen: budgetten, contactscherm, verwachte resultaten bij de query's, lokale lettertypes, maandknoppen, het dossier |
 | Constructies die niet in de lessen stonden (`continue`, `Math.round`, `concat`, `WITH` vóór `INSERT`, …) | Herschreven met leerstof uit de lessen; de lijst staat in de README onder "Controle tegen de leerstof" |
 | Decimale getallen geven afrondingsfouten (0,1 + 0,2 is niet exact 0,3) | Budgetten vergelijken we in centen, als gehele getallen (`bepaalToestand`, `bedragBovenBudget`) |
+| De docent verkiest een HTML-bestand per pagina | Opgesplitst in acht pagina's. Om de kop niet acht keer te herhalen, bouwt `ui.ts` ze op; de keuze van rekening en maand reist mee via `localStorage` |
 | De docent vroeg Vite, en Vite bundelt alleen modules | De gewone scripts zijn omgezet naar modules met `import` en `export`; de gedeelde variabelen kwamen in het object `toestand`. De rest van de code bleef binnen de leerstof |
 | `ui.ts` was één bestand van meer dan 1100 regels | Opgesplitst: wat gedeeld is in `ui.ts`, één bestand per scherm, en `start.ts` |
 | De keuzelijst met maanden toonde alleen maanden met gegevens | Vervangen door een maandkiezer (`<input type="month">`): elke maand tot en met vandaag is te kiezen. `leesMaand` vangt een leeg veld, onzin en een maand in de toekomst op |

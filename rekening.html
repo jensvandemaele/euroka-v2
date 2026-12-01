@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="nl-BE" id="pagina">
+<!-- De zichtrekening, een maand afsluiten en samen beheren.
+     De kop met het menu en het bevestigingsscherm worden opgebouwd door src/ui.ts (bouwKop en
+     bouwDialoog), zodat ze niet in elk HTML-bestand herhaald staan.
+     Het scherm zelf wordt getekend door src/scherm-rekening.ts; src/pagina-rekening.ts start de pagina. -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Euroka – Zichtrekening</title>
+  <meta name="description" content="Euroka is een eenvoudige budget-app voor alle leeftijden, met een seniorenweergave: zie in één cirkel wat vast is, wat u uitgaf en wat u nog kan besteden.">
+  <link rel="icon" type="image/png" href="/img/euroka-icoon.png">
+  <link rel="apple-touch-icon" href="/img/euroka-icoon.png">
+  <link rel="stylesheet" href="./src/input.css">
+</head>
+<body>
+  <a href="#inhoud" class="knop sr-only focus:not-sr-only">Naar de inhoud</a>
+
+  <!-- De kop: leeg in de HTML, gevuld door bouwKop() in src/ui.ts -->
+  <header id="kop" class="border-b border-rand"></header>
+
+  <main id="inhoud" class="mx-auto max-w-5xl px-4 py-8">
+    <!-- Hier komt een bevestiging of een foutmelding na elke actie: toonMelding() in ui.ts. -->
+    <p id="melding" class="mb-6 hidden rounded-xl border-2 p-4 font-bold" role="status" aria-live="polite"></p>
+
+    <section id="scherm-rekening" class="verschijn">
+      <h1 class="kop">Zichtrekening</h1>
+      <div class="mt-6 grid gap-6 md:grid-cols-2">
+        <!-- Linkerkolom: het saldo (berekenSaldo), een maand afsluiten (sluitMaandAf, regel 4) en de afgesloten maanden. -->
+        <div class="flex flex-col gap-6">
+          <div class="kaart">
+            <p class="text-zacht" id="rekening-naam"></p>
+            <p class="groot-getal text-over" id="rekening-saldo">€ 0,00</p>
+            <p class="mt-2 text-zacht">Dit is uw beginsaldo plus wat overbleef in elke afgesloten maand.</p>
+          </div>
+          <form id="formulier-afsluiten" class="kaart" novalidate>
+            <h2 class="kop-klein">Maand afsluiten</h2>
+            <p class="mt-2 text-zacht">Als een maand voorbij is, zet u het geld dat overbleef op uw zichtrekening.</p>
+            <div class="mt-4">
+              <label class="label" for="afsluit-maand">Welke maand?</label>
+              <select class="veld" id="afsluit-maand"></select>
+            </div>
+            <p id="fout-afsluiten" class="foutregel hidden" role="alert"></p>
+            <button type="submit" class="knop mt-5 w-full">Maand afsluiten</button>
+          </form>
+          <div class="kaart">
+            <h2 class="kop-klein">Afgesloten maanden</h2>
+            <div id="lijst-maandsaldi" class="mt-4 flex flex-col gap-3"></div>
+          </div>
+        </div>
+
+        <!-- Rechterkolom: samen beheren. De koppelcode, wie toegang heeft, en verbinden met de code van een partner (verbindMetRekening, regel 5). -->
+        <div class="flex flex-col gap-6">
+          <div class="kaart">
+            <h2 class="kop-klein">Samen beheren</h2>
+            <p class="mt-2 text-zacht">Bent u getrouwd of deelt u een rekening? Geef deze code aan uw partner. Hij of zij vult ze in bij "Verbinden met een rekening".</p>
+            <p class="mt-4 text-zacht">De koppelcode van deze rekening</p>
+            <p class="font-kop text-4xl tracking-widest text-amber" id="rekening-code"></p>
+            <h3 class="mt-5 font-bold">Wie heeft toegang?</h3>
+            <div id="lijst-toegang" class="mt-3 flex flex-col gap-3"></div>
+          </div>
+          <form id="formulier-koppelen" class="kaart" novalidate>
+            <h2 class="kop-klein">Verbinden met een rekening</h2>
+            <div class="mt-4">
+              <label class="label" for="koppel-code">Koppelcode van uw partner</label>
+              <input class="veld" type="text" id="koppel-code" placeholder="Bijvoorbeeld: ROOS-4821" autocomplete="off">
+            </div>
+            <p id="fout-koppelen" class="foutregel hidden" role="alert"></p>
+            <button type="submit" class="knop mt-5 w-full">Verbinden</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Het bevestigingsscherm: leeg in de HTML, gevuld door bouwDialoog() in src/ui.ts -->
+  <div id="dialoog" class="fixed inset-0 z-10 hidden items-center justify-center bg-black/80 p-4"></div>
+
+  <footer class="mx-auto max-w-5xl px-4 pb-10 text-zacht">
+    <p>Euroka is een demo met fictieve gegevens. Niets wordt naar een server gestuurd: alles blijft in deze browser.</p>
+  </footer>
+
+  <!-- Het startbestand van deze pagina. Vite bundelt het met alles wat het importeert. -->
+  <script type="module" src="./src/pagina-rekening.ts"></script>
+</body>
+</html>

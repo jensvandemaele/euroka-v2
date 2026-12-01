@@ -8,8 +8,7 @@ import {
   vorigeMaand,
 } from "./logica";
 import {
-  bijKlik, element, focusOp, kiesMaand, leesVeld, maak, tekenMaandknoppen, toestand, toon, toonFout,
-  toonScherm, vulVeld,
+  bijKlik, element, kiesMaand, leesVeld, maak, tekenMaandknoppen, toestand, toon, toonFout, vulVeld,
 } from "./ui";
 import { maakBudgetBlok } from "./scherm-budgetten";
 
@@ -18,7 +17,7 @@ export function tekenOverzicht(): void {
     return;
   }
   // De maandkiezer toont de gekozen maand. Een maand in de toekomst kan je niet kiezen.
-  tekenMaandknoppen();
+  tekenMaandknoppen("overzicht-volgende");
   vulVeld("kies-maand", toestand.gekozenMaand);
   element("kies-maand").setAttribute("max", maandVan(vandaag()));
 
@@ -120,9 +119,4 @@ export function koppelOverzicht(): void {
   element("kies-maand").addEventListener("input", () => kiesMaand(leesVeld("kies-maand")));
   bijKlik("overzicht-vorige", () => kiesMaand(vorigeMaand(toestand.gekozenMaand)));
   bijKlik("overzicht-volgende", () => kiesMaand(volgendeMaand(toestand.gekozenMaand)));
-  bijKlik("knop-naar-uitgaven", () => {
-    toonScherm("uitgaven");
-    focusOp("uitgave-omschrijving");
-  });
-  bijKlik("knop-naar-budgetten", () => toonScherm("budgetten"));
 }

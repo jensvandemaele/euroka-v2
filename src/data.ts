@@ -12,6 +12,8 @@ import type {
 const OPSLAG_SLEUTEL = "euroka-gegevens-4";
 const WEERGAVE_SLEUTEL = "euroka-weergave";
 const SESSIE_SLEUTEL = "euroka-aangemeld";
+const KEUZE_SLEUTEL = "euroka-keuze";
+const MELDING_SLEUTEL = "euroka-melding";
 
 // In deze demo werkt elk account met hetzelfde testwachtwoord.
 // Er wordt nergens een echt wachtwoord bewaard.
@@ -376,5 +378,71 @@ export function laadWeergave(): Weergave {
     return localStorage.getItem(WEERGAVE_SLEUTEL) === "eenvoudig" ? "eenvoudig" : "standaard";
   } catch (e) {
     return "standaard";
+  }
+}
+
+// ---------- Onthouden tussen twee pagina's ----------
+// Elke pagina is een eigen HTML-bestand. Bij een klik in het menu laadt de browser een nieuwe
+// pagina en begint het script opnieuw. Wat moet blijven, staat daarom in localStorage:
+// wie aangemeld is (hierboven), welke rekening en maand gekozen zijn, en de melding
+// die de volgende pagina moet tonen.
+
+// De gekozen rekening en maand. rekeningId is null als er nog geen keuze is.
+export interface Keuze {
+  rekeningId: number | null;
+  maand: string;
+}
+
+export function bewaarKeuze(rekeningId: number | null, maand: string): void {
+  try {
+    const keuze: Keuze = { rekeningId: rekeningId, maand: maand };
+    localStorage.setItem(KEUZE_SLEUTEL, JSON.stringify(keuze));
+  } catch (e) {
+    // Lukt dit niet, dan begint de volgende pagina met de eerste rekening en de nieuwste maand.
+  }
+}
+
+// Kijkt na of wat we inlazen de vorm van een Keuze heeft (les 10.4).
+function isKeuze(x: unknown): x is Keuze {
+  if (typeof x !== "object" || x === null) {
+    return false;
+  }
+  return "rekeningId" in x && (typeof x.rekeningId === "number" || x.rekeningId === null)
+    && "maand" in x && typeof x.maand === "string";
+}
+
+// Leest de gekozen rekening en maand. Zonder geldige keuze: geen rekening en een lege maand.
+export function laadKeuze(): Keuze {
+  try {
+    const tekst = localStorage.getItem(KEUZE_SLEUTEL);
+    if (tekst !== null) {
+      const ingelezen: unknown = JSON.parse(tekst);
+      if (isKeuze(ingelezen)) {
+        return ingelezen;
+      }
+    }
+  } catch (e) {
+    // Onleesbaar: we doen alsof er geen keuze is.
+  }
+  return { rekeningId: null, maand: "" };
+}
+
+// Zet een melding klaar voor de volgende pagina, bijvoorbeeld "U bent afgemeld."
+export function bewaarMelding(tekst: string): void {
+  try {
+    localStorage.setItem(MELDING_SLEUTEL, tekst);
+  } catch (e) {
+    // Lukt dit niet, dan toont de volgende pagina geen melding.
+  }
+}
+
+// Haalt de klaargezette melding op en gooit ze meteen weg, zodat ze maar één keer verschijnt.
+export function haalMelding(): string {
+  try {
+    const tekst = localStorage.getItem(MELDING_SLEUTEL);
+    localStorage.removeItem(MELDING_SLEUTEL);
+    return tekst === null ? "" : tekst;
+  } catch (e) {
+    return "";
   }
 }

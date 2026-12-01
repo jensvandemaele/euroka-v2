@@ -1,6 +1,7 @@
 // scherm-rekening.ts
 // Scherm 6: de zichtrekening, een maand afsluiten en samen beheren met een koppelcode.
 
+import { bewaarKeuze } from "./data";
 import {
   berekenMaand, berekenSaldo, formatteerBedrag, formatteerDatum, formatteerMaand, maandenMetGegevens,
   magAfsluiten, startMaand, tweeCijfers, vandaag, zoekRekeningMetCode,
@@ -108,6 +109,7 @@ function verbindMetRekening(): void {
   toestand.gegevens.toegangen.push({ gebruikerId: toestand.aangemeldId, rekeningId: resultaat.waarde, rol: "partner", sinds: vandaag() });
   toestand.rekeningId = resultaat.waarde;
   toestand.gekozenMaand = startMaand(toestand.gegevens, resultaat.waarde, vandaag());
+  bewaarKeuze(toestand.rekeningId, toestand.gekozenMaand);
   vulVeld("koppel-code", "");
   bewaarEnTeken("U bent verbonden. U ziet nu de gedeelde rekening.");
 }

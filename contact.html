@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="nl-BE" id="pagina">
+<!-- Contact en hulp: werkt met en zonder account.
+     De kop met het menu en het bevestigingsscherm worden opgebouwd door src/ui.ts (bouwKop en
+     bouwDialoog), zodat ze niet in elk HTML-bestand herhaald staan.
+     Het scherm zelf wordt getekend door src/scherm-contact.ts; src/pagina-contact.ts start de pagina. -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Euroka – Contact en hulp</title>
+  <meta name="description" content="Euroka is een eenvoudige budget-app voor alle leeftijden, met een seniorenweergave: zie in één cirkel wat vast is, wat u uitgaf en wat u nog kan besteden.">
+  <link rel="icon" type="image/png" href="/img/euroka-icoon.png">
+  <link rel="apple-touch-icon" href="/img/euroka-icoon.png">
+  <link rel="stylesheet" href="./src/input.css">
+</head>
+<body>
+  <a href="#inhoud" class="knop sr-only focus:not-sr-only">Naar de inhoud</a>
+
+  <!-- De kop: leeg in de HTML, gevuld door bouwKop() in src/ui.ts -->
+  <header id="kop" class="border-b border-rand"></header>
+
+  <main id="inhoud" class="mx-auto max-w-5xl px-4 py-8">
+    <!-- Hier komt een bevestiging of een foutmelding na elke actie: toonMelding() in ui.ts. -->
+    <p id="melding" class="mb-6 hidden rounded-xl border-2 p-4 font-bold" role="status" aria-live="polite"></p>
+
+    <section id="scherm-contact" class="verschijn">
+      <h1 class="kop">Contact en hulp</h1>
+      <p class="mx-auto mt-4 max-w-2xl text-center text-zacht">Een vraag, een probleem of een idee? Stuur ons een bericht.</p>
+      <p class="mx-auto mt-4 max-w-2xl rounded-xl border-2 border-amber p-4"><strong>Dit is een demo.</strong> Uw bericht wordt bewaard in deze browser en niet echt verstuurd.</p>
+
+      <div class="mt-6 grid gap-6 md:grid-cols-5">
+        <!-- Links het formulier (verwerkContactFormulier): naam en e-mail zijn ingevuld als u aangemeld bent; de teller telt de tekens van het bericht.
+             Het bericht wordt bewaard in localStorage, niet verstuurd. -->
+        <form id="formulier-contact" class="kaart self-start md:col-span-3" novalidate>
+          <h2 class="kop-klein">Stuur een bericht</h2>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="label" for="contact-naam">Naam</label>
+              <input class="veld" type="text" id="contact-naam" autocomplete="name">
+            </div>
+            <div>
+              <label class="label" for="contact-email">E-mailadres voor ons antwoord</label>
+              <input class="veld" type="email" id="contact-email" autocomplete="email">
+            </div>
+          </div>
+          <div class="mt-4">
+            <label class="label" for="contact-onderwerp">Onderwerp</label>
+            <select class="veld" id="contact-onderwerp">
+              <option value="">Kies een onderwerp</option>
+              <option value="vraag">Een vraag</option>
+              <option value="probleem">Een probleem</option>
+              <option value="account">Mijn account</option>
+              <option value="idee">Een idee</option>
+            </select>
+          </div>
+          <div class="mt-4">
+            <label class="label" for="contact-bericht">Bericht</label>
+            <textarea class="veld" id="contact-bericht" rows="6" maxlength="2000" placeholder="Vertel zo duidelijk mogelijk wat u wilde doen en wat er gebeurde."></textarea>
+          </div>
+          <p class="mt-2 text-zacht"><span id="contact-teller">0</span> van 2000 tekens. Zet nooit een wachtwoord of rekeningnummer in uw bericht.</p>
+          <p id="fout-contact" class="foutregel hidden" role="alert"></p>
+          <button type="submit" class="knop mt-5 w-full sm:w-auto">Bericht versturen</button>
+        </form>
+
+        <!-- Rechts de veelgestelde vragen (vaste tekst) en "Uw berichten": alleen zichtbaar na aanmelden, gevuld door tekenContact(). -->
+        <div class="flex flex-col gap-6 md:col-span-2">
+          <div class="kaart">
+            <h2 class="kop-klein">Veelgestelde vragen</h2>
+            <h3 class="mt-4 font-bold">Ik ben mijn wachtwoord vergeten.</h3>
+            <p class="mt-1 text-zacht">In deze demo werkt elk account met het testwachtwoord demo1234. Lukt het niet, kies dan het onderwerp "Mijn account".</p>
+            <h3 class="mt-4 font-bold">Mijn uitgave telt niet mee in het juiste budget.</h3>
+            <p class="mt-1 text-zacht">Een budget geldt voor één soort uitgave en één maand. Kijk de soort en de datum van de uitgave na bij Uitgaven.</p>
+            <h3 class="mt-4 font-bold">Hoe deel ik een rekening met mijn partner?</h3>
+            <p class="mt-1 text-zacht">Geef de koppelcode van het scherm Zichtrekening aan uw partner. Hij of zij vult ze in bij "Verbinden met een rekening".</p>
+            <h3 class="mt-4 font-bold">Kan iemand anders mijn gegevens zien?</h3>
+            <p class="mt-1 text-zacht">Uw gegevens staan alleen in deze browser en gaan niet naar een server. Aanmelden is in deze demo gesimuleerd: vul er geen echte gegevens in.</p>
+          </div>
+          <div class="kaart hidden" id="contact-berichten">
+            <h2 class="kop-klein">Uw berichten</h2>
+            <div id="lijst-berichten" class="mt-4 flex flex-col gap-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alleen zichtbaar zonder account: terug naar het aanmeldscherm. -->
+      <a class="knop-tweede mt-6 hidden w-full sm:w-auto" id="contact-terug" href="index.html">Terug naar aanmelden</a>
+    </section>
+  </main>
+
+  <!-- Het bevestigingsscherm: leeg in de HTML, gevuld door bouwDialoog() in src/ui.ts -->
+  <div id="dialoog" class="fixed inset-0 z-10 hidden items-center justify-center bg-black/80 p-4"></div>
+
+  <footer class="mx-auto max-w-5xl px-4 pb-10 text-zacht">
+    <p>Euroka is een demo met fictieve gegevens. Niets wordt naar een server gestuurd: alles blijft in deze browser.</p>
+  </footer>
+
+  <!-- Het startbestand van deze pagina. Vite bundelt het met alles wat het importeert. -->
+  <script type="module" src="./src/pagina-contact.ts"></script>
+</body>
+</html>
