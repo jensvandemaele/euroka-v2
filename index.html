@@ -50,7 +50,7 @@
     </div>
 
     <!-- 3. Wat Euroka doet: vier diensten, genummerd 01 tot 04. -->
-    <section class="mx-auto max-w-5xl px-4 py-16" aria-labelledby="titel-diensten">
+    <section id="diensten" class="mx-auto max-w-5xl px-4 py-16" aria-labelledby="titel-diensten">
       <p class="labeltje">Wat Euroka doet</p>
       <h2 id="titel-diensten" class="home-kop mt-3">Uw geld, zonder gepuzzel.</h2>
       <ol class="mt-10">
@@ -122,7 +122,7 @@
     </section>
 
     <!-- 6. Zo werkt het: drie stappen. -->
-    <section class="mx-auto max-w-5xl px-4 pb-16" aria-labelledby="titel-stappen">
+    <section id="stappen" class="mx-auto max-w-5xl px-4 pb-16" aria-labelledby="titel-stappen">
       <p class="labeltje">Zo werkt het</p>
       <h2 id="titel-stappen" class="home-kop mt-3">In drie stappen op weg.</h2>
       <ol class="mt-10 grid gap-6 md:grid-cols-3">
@@ -144,7 +144,7 @@
     </section>
 
     <!-- 8. Veelgestelde vragen: <details> werkt zonder JavaScript en met het toetsenbord. -->
-    <section class="mx-auto max-w-4xl px-4 pb-16" aria-labelledby="titel-vragen">
+    <section id="vragen" class="mx-auto max-w-4xl px-4 pb-16" aria-labelledby="titel-vragen">
       <p class="labeltje">Veelgestelde vragen</p>
       <h2 id="titel-vragen" class="home-kop mt-3">Goed om te weten.</h2>
       <div class="mt-8 grid gap-3">
@@ -168,14 +168,8 @@
   <!-- Het bevestigingsscherm: leeg in de HTML, gevuld door bouwDialoog() in src/ui.ts -->
   <div id="dialoog" class="fixed inset-0 z-10 hidden items-center justify-center bg-black/80 p-4"></div>
 
-  <footer class="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-10 text-zacht sm:flex-row sm:items-center sm:justify-between">
-    <img src="/img/euroka-liggend.png" alt="Euroka" width="658" height="240" class="h-10 w-auto self-start">
-    <nav class="flex flex-wrap gap-x-6 gap-y-2" aria-label="Voettekst">
-      <a class="underline-offset-4 hover:text-amber hover:underline" href="login.html">Aanmelden</a>
-      <a class="underline-offset-4 hover:text-amber hover:underline" href="login.html#formulier-registreren">Account maken</a>
-      <a class="underline-offset-4 hover:text-amber hover:underline" href="contact.html">Contact en hulp</a>
-    </nav>
-    <p class="text-sm">Schoolopdracht Syntra West · fictieve gegevens · eigen illustraties</p>
+  <footer class="mx-auto max-w-5xl px-4 pb-10 text-zacht">
+    <p>Euroka is een schoolopdracht met fictieve gegevens. Uw gegevens staan in een online database (Supabase); alleen u en wie een rekening met u deelt, kan ze zien.</p>
   </footer>
 
   <!-- Het startbestand van deze pagina. Vite bundelt het met alles wat het importeert. -->

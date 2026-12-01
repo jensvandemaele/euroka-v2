@@ -44,6 +44,16 @@ const MENU: [string, string][] = [
   ["contact", "Contact"],
 ];
 
+// Het menu voor een bezoeker die niet aangemeld is. Elk drietal: [naam, tekst, adres].
+// "diensten", "stappen" en "vragen" zijn delen van de homepage (een id in index.html).
+const BEZOEKERSMENU: [string, string, string][] = [
+  ["home", "Home", "index.html"],
+  ["diensten", "Wat Euroka doet", "index.html#diensten"],
+  ["stappen", "Hoe het werkt", "index.html#stappen"],
+  ["vragen", "Vragen", "index.html#vragen"],
+  ["contact", "Contact", "contact.html"],
+];
+
 // ---------- Hulpfuncties voor de pagina ----------
 
 // Zoekt een element op zijn id. Bestaat het niet, dan is er een fout in de HTML.
@@ -330,6 +340,25 @@ export function bouwKop(pagina: string): void {
   }
   rij.append(rechts);
   kop.append(rij);
+
+  // Het menu voor een bezoeker zonder account: de homepage, de delen van de homepage en contact.
+  if (toestand.aangemeldId === null) {
+    const menu = metId(maak("nav", "mx-auto grid max-w-5xl grid-cols-2 gap-2 px-4 pb-4 sm:grid-cols-5", ""), "navigatie");
+    menu.setAttribute("aria-label", "Hoofdmenu");
+    for (const [naam, tekst, adres] of BEZOEKERSMENU) {
+      const link = metId(maak("a", naam === pagina ? "navknop navknop-actief" : "navknop", tekst), `nav-${naam}`);
+      link.setAttribute("href", adres);
+      // Op gsm staan twee knoppen naast elkaar; "Contact" is de vijfde en krijgt de hele breedte.
+      if (naam === "contact") {
+        link.classList.add("col-span-2", "sm:col-span-1");
+      }
+      if (naam === pagina) {
+        link.setAttribute("aria-current", "page");
+      }
+      menu.append(link);
+    }
+    kop.append(menu);
+  }
 
   // Het menu: gewone links. De pagina die open staat, krijgt de amberkleur.
   if (toestand.aangemeldId !== null) {
