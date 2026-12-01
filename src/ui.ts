@@ -44,15 +44,6 @@ const MENU: [string, string][] = [
   ["contact", "Contact"],
 ];
 
-// Het menu voor een bezoeker die niet aangemeld is. Elk drietal: [naam, tekst, adres].
-// "diensten", "stappen" en "vragen" zijn delen van de homepage (een id in index.html).
-const BEZOEKERSMENU: [string, string, string][] = [
-  ["home", "Home", "index.html"],
-  ["diensten", "Wat Euroka doet", "index.html#diensten"],
-  ["stappen", "Hoe het werkt", "index.html#stappen"],
-  ["vragen", "Vragen", "index.html#vragen"],
-  ["contact", "Contact", "contact.html"],
-];
 
 // ---------- Hulpfuncties voor de pagina ----------
 
@@ -320,11 +311,14 @@ export function bouwKop(pagina: string): void {
   naarHome.append(logo);
   rij.append(naarHome);
 
-  // De hamburgerknop: alleen op een smal scherm (gsm). Hij toont of verbergt de knoppen en het menu.
-  const hamburger = metId(maakKnop("☰ Menu", "knop-tweede sm:hidden", wisselMenu), "knop-menu");
-  hamburger.setAttribute("aria-expanded", "false");
-  hamburger.setAttribute("aria-controls", "kop-knoppen kop-menu");
-  rij.append(hamburger);
+  // De hamburgerknop: alleen op een smal scherm (gsm) en alleen voor wie aangemeld is (dan is er een menu).
+  // Hij toont of verbergt de knoppen en het menu.
+  if (toestand.aangemeldId !== null) {
+    const hamburger = metId(maakKnop("☰ Menu", "knop-tweede sm:hidden", wisselMenu), "knop-menu");
+    hamburger.setAttribute("aria-expanded", "false");
+    hamburger.setAttribute("aria-controls", "kop-knoppen kop-menu");
+    rij.append(hamburger);
+  }
 
   const rechts = maak("div", "flex flex-col gap-3 sm:flex-row sm:items-end", "");
   rechts.append(metId(maakKnop("Seniorenweergave", "knop-tweede", wisselWeergave), "knop-weergave"));
@@ -344,36 +338,16 @@ export function bouwKop(pagina: string): void {
     aanmelden.setAttribute("href", "login.html");
     rechts.append(aanmelden);
   }
-  // Op gsm staan de knoppen verborgen tot de hamburgerknop ze toont; vanaf sm altijd zichtbaar.
-  const knoppen = metId(maak("div", "hidden w-full sm:block sm:w-auto", ""), "kop-knoppen");
+  // Aangemeld op gsm: de knoppen staan verborgen tot de hamburgerknop ze toont; vanaf sm altijd zichtbaar.
+  // Een bezoeker heeft geen menu: zijn knoppen staan altijd op het scherm.
+  const knoppenKlassen = toestand.aangemeldId !== null ? "hidden w-full sm:block sm:w-auto" : "w-full sm:w-auto";
+  const knoppen = metId(maak("div", knoppenKlassen, ""), "kop-knoppen");
   knoppen.append(rechts);
   rij.append(knoppen);
   kop.append(rij);
   // Ook het menu zelf staat in een blok dat de hamburgerknop toont of verbergt.
   const menublok = metId(maak("div", "hidden sm:block", ""), "kop-menu");
   kop.append(menublok);
-
-  // Het menu voor een bezoeker zonder account: de homepage, de delen van de homepage en contact.
-  // Op de homepage zelf staat dit menu niet.
-  if (toestand.aangemeldId === null && pagina !== "home") {
-    const menu = metId(maak("nav", "mx-auto grid max-w-5xl grid-cols-2 gap-2 px-4 pb-4 sm:grid-cols-5", ""), "navigatie");
-    menu.setAttribute("aria-label", "Hoofdmenu");
-    for (const [naam, tekst, adres] of BEZOEKERSMENU) {
-      const link = metId(maak("a", naam === pagina ? "navknop navknop-actief" : "navknop", tekst), `nav-${naam}`);
-      link.setAttribute("href", adres);
-      // Een link naar een deel van dezelfde pagina: het menu op gsm weer sluiten.
-      link.addEventListener("click", sluitMenu);
-      // Op gsm staan twee knoppen naast elkaar; "Contact" is de vijfde en krijgt de hele breedte.
-      if (naam === "contact") {
-        link.classList.add("col-span-2", "sm:col-span-1");
-      }
-      if (naam === pagina) {
-        link.setAttribute("aria-current", "page");
-      }
-      menu.append(link);
-    }
-    menublok.append(menu);
-  }
 
   // Het menu: gewone links. De pagina die open staat, krijgt de amberkleur.
   if (toestand.aangemeldId !== null) {
@@ -399,13 +373,6 @@ function wisselMenu(): void {
   const knop = element("knop-menu");
   knop.textContent = open ? "✕ Sluiten" : "☰ Menu";
   knop.setAttribute("aria-expanded", open ? "true" : "false");
-}
-
-// Sluit het menu op gsm (bijvoorbeeld na een klik op "Hoe het werkt").
-function sluitMenu(): void {
-  if (!element("kop-menu").classList.contains("hidden")) {
-    wisselMenu();
-  }
 }
 
 // Een andere rekening kiezen: onthouden, en de pagina opnieuw laden met die rekening.
