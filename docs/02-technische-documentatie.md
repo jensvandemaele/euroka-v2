@@ -217,4 +217,4 @@ Totaal: € 0. Er zijn geen verborgen of toekomstige kosten zolang de app een fr
 | | | |
 | | | |
 
-AI werd gebruikt als hulpmiddel (zie `masterprompt.md`). Elke cursist moet alle code kunnen uitleggen, aanpassen en verdedigen.
+AI werd gebruikt als hulpmiddel. Elke cursist moet alle code kunnen uitleggen, aanpassen en verdedigen.

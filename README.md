@@ -92,7 +92,6 @@ Nodig: Node.js 20 of hoger.
 | `fonts/` | De lettertypes Anton en Atkinson Hyperlegible, met hun licentie (OFL) |
 | `docs/` | Het dossier: projectvoorstel, technische documentatie, testrapport, ERD en schermafbeeldingen |
 | `database/` | De PostgreSQL-scripts en het ERD |
-| `masterprompt.md` | De opdracht waarmee de eerste versie van de app met AI gebouwd werd (negen tabellen, vijf menuknoppen); de budgetten, het contactscherm en de opsplitsing per scherm kwamen er later bij |
 
 ## Technologiekeuzes
 
