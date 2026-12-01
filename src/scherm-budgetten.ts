@@ -3,6 +3,16 @@
 // en zien hoeveel ervan gebruikt is.
 // Businessregel 6: onder 80 % is een budget in orde, vanaf 80 % bijna op, vanaf 100 % overschreden.
 
+import type { Budget, BudgetOverzicht, BudgetToestand } from "./types";
+import {
+  budgettenVanMaand, formatteerBedrag, formatteerMaand, leesBedrag, magBudgetToevoegen, rondAf,
+  volgendeMaand, vorigeMaand,
+} from "./logica";
+import {
+  bewaarEnTeken, bijKlik, bijVerzenden, element, focusOp, kiesMaand, leesVeld, maak, maakKnop, openDialoog,
+  tekenMaandknoppen, toestand, toon, toonFout, vulVeld, zetUit,
+} from "./ui";
+
 // Bij wijzigen onthouden we van welke categorie het budget in het formulier staat.
 // null betekent: een nieuw budget.
 let bewerkBudgetCategorieId: number | null = null;
@@ -46,7 +56,7 @@ function toestandKleur(toestand: BudgetToestand): string {
 
 // Maakt het blok van één budget: naam, toestand, balk en een zin met de bedragen.
 // Dit blok staat bij de budgetten en, als waarschuwing, op het overzicht.
-function maakBudgetBlok(budget: BudgetOverzicht): HTMLElement {
+export function maakBudgetBlok(budget: BudgetOverzicht): HTMLElement {
   const blok = maak("div", "min-w-0 rounded-xl border border-rand p-4", "");
   const kop = maak("div", "flex flex-wrap justify-between gap-x-3 gap-y-1", "");
   kop.append(maak("p", "font-bold", budget.naam));
@@ -86,7 +96,7 @@ function maakOptiegroep(titel: string, opties: [string, string][]): HTMLElement 
 }
 
 // Zet het formulier terug op "nieuw budget".
-function leegBudgetFormulier(): void {
+export function leegBudgetFormulier(): void {
   bewerkBudgetCategorieId = null;
   vulVeld("budget-bedrag", "");
   zetUit("budget-categorie", false);
@@ -96,27 +106,27 @@ function leegBudgetFormulier(): void {
   toonFout("fout-budget", "");
 }
 
-function tekenBudgetten(): void {
-  if (rekeningId === null) {
+export function tekenBudgetten(): void {
+  if (toestand.rekeningId === null) {
     return;
   }
-  const huidigeRekeningId = rekeningId;
+  const huidigeRekeningId = toestand.rekeningId;
   // De keuzelijst heeft twee groepen: de soorten vaste kosten en de soorten gewone uitgaven.
   const gekozenCategorie = leesVeld("budget-categorie");
   const lijstje = element("budget-categorie");
   lijstje.replaceChildren();
   lijstje.append(maakOptiegroep("Vaste kosten",
-    gegevens.categorieen.filter((c) => c.soort === "vast")
+    toestand.gegevens.categorieen.filter((c) => c.soort === "vast")
       .map((c): [string, string] => [String(c.id), c.naam])));
   lijstje.append(maakOptiegroep("Gewone uitgaven",
-    gegevens.categorieen.filter((c) => c.soort !== "vast")
+    toestand.gegevens.categorieen.filter((c) => c.soort !== "vast")
       .map((c): [string, string] => [String(c.id), `${c.naam} (${c.soort})`])));
   vulVeld("budget-categorie", gekozenCategorie === "" ? "1" : gekozenCategorie);
 
   tekenMaandknoppen();
-  element("budget-maand").textContent = formatteerMaand(gekozenMaand);
+  element("budget-maand").textContent = formatteerMaand(toestand.gekozenMaand);
 
-  const budgetten = budgettenVanMaand(gegevens, huidigeRekeningId, gekozenMaand);
+  const budgetten = budgettenVanMaand(toestand.gegevens, huidigeRekeningId, toestand.gekozenMaand);
   const samen = budgetten.reduce((som, b) => som + b.budget, 0);
   element("budget-teller").textContent =
     `${budgetten.length} ${budgetten.length === 1 ? "budget" : "budgetten"}, samen ${formatteerBedrag(samen)} per maand`;
@@ -156,7 +166,7 @@ function verwijderBudget(vanRekeningId: number, budget: BudgetOverzicht): void {
   openDialoog("Budget verwijderen?",
     `Wilt u het budget van ${formatteerBedrag(budget.budget)} voor ${budget.naam} verwijderen? Uw uitgaven blijven bewaard.`,
     "", "Ja, verwijderen", () => {
-      gegevens.budgetten = gegevens.budgetten.filter((b) =>
+      toestand.gegevens.budgetten = toestand.gegevens.budgetten.filter((b) =>
         !(b.rekeningId === vanRekeningId && b.categorieId === budget.categorieId));
       leegBudgetFormulier();
       bewaarEnTeken("Uw budget is verwijderd.");
@@ -164,14 +174,14 @@ function verwijderBudget(vanRekeningId: number, budget: BudgetOverzicht): void {
 }
 
 function verwerkBudgetFormulier(): void {
-  if (rekeningId === null) {
+  if (toestand.rekeningId === null) {
     return;
   }
-  const huidigeRekeningId = rekeningId;
+  const huidigeRekeningId = toestand.rekeningId;
   const categorieId = bewerkBudgetCategorieId ?? Number(leesVeld("budget-categorie"));
   const bedrag = leesBedrag(leesVeld("budget-bedrag"));
 
-  if (!gegevens.categorieen.some((c) => c.id === categorieId)) {
+  if (!toestand.gegevens.categorieen.some((c) => c.id === categorieId)) {
     toonFout("fout-budget", "Kies waarvoor het budget is.");
     focusOp("budget-categorie");
     return;
@@ -183,7 +193,7 @@ function verwerkBudgetFormulier(): void {
   }
   const wasWijziging = bewerkBudgetCategorieId !== null;
   if (!wasWijziging) {
-    const magToevoegen = magBudgetToevoegen(gegevens, huidigeRekeningId, categorieId);
+    const magToevoegen = magBudgetToevoegen(toestand.gegevens, huidigeRekeningId, categorieId);
     if (magToevoegen.soort === "fout") {
       toonFout("fout-budget", magToevoegen.reden);
       focusOp("budget-categorie");
@@ -195,19 +205,19 @@ function verwerkBudgetFormulier(): void {
   const budget: Budget = { rekeningId: huidigeRekeningId, categorieId: categorieId, bedrag: bedrag.waarde };
   // Bij een wijziging blijft het budget op dezelfde plaats in de lijst staan.
   if (wasWijziging) {
-    gegevens.budgetten = gegevens.budgetten.map((b) =>
+    toestand.gegevens.budgetten = toestand.gegevens.budgetten.map((b) =>
       (b.rekeningId === budget.rekeningId && b.categorieId === budget.categorieId ? budget : b));
   } else {
-    gegevens.budgetten.push(budget);
+    toestand.gegevens.budgetten.push(budget);
   }
   leegBudgetFormulier();
   bewaarEnTeken(wasWijziging ? "Uw wijziging is bewaard." : "Uw budget is bewaard.");
 }
 
 // Koppelt het formulier en de knoppen van dit scherm.
-function koppelBudgetten(): void {
+export function koppelBudgetten(): void {
   bijVerzenden("formulier-budget", verwerkBudgetFormulier);
   bijKlik("budget-annuleer", leegBudgetFormulier);
-  bijKlik("budget-vorige", () => kiesMaand(vorigeMaand(gekozenMaand)));
-  bijKlik("budget-volgende", () => kiesMaand(volgendeMaand(gekozenMaand)));
+  bijKlik("budget-vorige", () => kiesMaand(vorigeMaand(toestand.gekozenMaand)));
+  bijKlik("budget-volgende", () => kiesMaand(volgendeMaand(toestand.gekozenMaand)));
 }

@@ -2,7 +2,7 @@
 
 /* De lettertypes staan lokaal in de map fonts/ (open licentie OFL, zie de twee
    licentiebestanden daar). Zo laadt de app niets van de servers van Google.
-   Het pad begint bij dist/output.css, daarom "../fonts/". */
+   Het pad begint bij dit bestand in src/, daarom "../fonts/". Vite neemt de bestanden mee in de bundel. */
 @font-face {
   font-family: "Anton";
   font-style: normal;

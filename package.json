@@ -4,15 +4,16 @@
   "description": "Budget-app voor alle leeftijden, met een seniorenweergave (praktijkopdracht Syntra West)",
   "private": true,
   "scripts": {
-    "bouw:css": "tailwindcss -i ./src/input.css -o ./dist/output.css --minify",
-    "bouw:ts": "tsc",
-    "bouw": "npm run bouw:ts && npm run bouw:css",
-    "kijk:css": "tailwindcss -i ./src/input.css -o ./dist/output.css --watch",
-    "kijk:ts": "tsc --watch"
+    "dev": "vite",
+    "controleer": "tsc",
+    "bouw": "tsc && vite build",
+    "voorbeeld": "vite preview"
   },
   "devDependencies": {
-    "@tailwindcss/cli": "^4.0.0",
+    "@tailwindcss/vite": "^4.3.5",
     "tailwindcss": "^4.0.0",
-    "typescript": "^5.6.0"
-  }
+    "typescript": "^5.6.0",
+    "vite": "^8.4.0"
+  },
+  "type": "module"
 }

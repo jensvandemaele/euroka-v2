@@ -3,6 +3,17 @@
 // Bij het bewaren van een uitgave volgen drie controles na elkaar:
 // een groot bedrag (regel 2), het budget van de categorie (regel 7) en een tekort (regel 3).
 
+import type { Gebruiker, Gegevens, Uitgave, VasteKost } from "./types";
+import {
+  bedragBovenBudget, bedragPerMaand, berekenMaand, budgetWaarschuwing, controleerDatum, controleerTekst,
+  formatteerBedrag, formatteerDatum, formatteerMaand, isGrootBedrag, leesBedrag, maandenMetGegevens,
+  maandVan, vandaag, volgendId,
+} from "./logica";
+import {
+  bewaarEnTeken, bijKlik, bijVerzenden, element, focusOp, huidigeGebruiker, leesVeld, maak, maakRij,
+  openDialoog, toestand, toon, toonFout, vulKeuzelijst, vulVeld,
+} from "./ui";
+
 // Bij wijzigen onthouden we welke rij in het formulier staat. null betekent: een nieuwe rij.
 let bewerkUitgaveId: number | null = null;
 let bewerkVastId: number | null = null;
@@ -10,7 +21,7 @@ let bewerkVastId: number | null = null;
 // ---------- Uitgaven ----------
 
 // Zet het formulier voor uitgaven terug op "nieuwe uitgave".
-function leegUitgaveFormulier(): void {
+export function leegUitgaveFormulier(): void {
   bewerkUitgaveId = null;
   vulVeld("uitgave-omschrijving", "");
   vulVeld("uitgave-bedrag", "");
@@ -21,13 +32,13 @@ function leegUitgaveFormulier(): void {
   toonFout("fout-uitgave", "");
 }
 
-function tekenUitgaven(): void {
-  if (rekeningId === null) {
+export function tekenUitgaven(): void {
+  if (toestand.rekeningId === null) {
     return;
   }
   // De keuzelijsten met categorieën: in het formulier en in de filter.
   // De soorten vaste kosten horen hier niet bij: die staan in het formulier voor vaste kosten.
-  const categorieOpties: [string, string][] = gegevens.categorieen
+  const categorieOpties: [string, string][] = toestand.gegevens.categorieen
     .filter((c) => c.soort !== "vast")
     .map((c): [string, string] => [String(c.id), `${c.naam} (${c.soort})`]);
   const gekozenCategorie = leesVeld("uitgave-categorie");
@@ -37,16 +48,16 @@ function tekenUitgaven(): void {
   vulKeuzelijst("filter-categorie", [...alleCategorieen, ...categorieOpties], filterCategorie);
   const filterMaand = leesVeld("filter-maand");
   const alleMaanden: [string, string][] = [["", "Alle maanden"]];
-  const maandOpties = maandenMetGegevens(gegevens, rekeningId, vandaag())
+  const maandOpties = maandenMetGegevens(toestand.gegevens, toestand.rekeningId, vandaag())
     .map((m): [string, string] => [m, formatteerMaand(m)]);
   vulKeuzelijst("filter-maand", [...alleMaanden, ...maandOpties], filterMaand);
 
   // Zoeken en filteren.
   const zoek = leesVeld("filter-zoek").toLowerCase();
   const soort = leesVeld("filter-soort");
-  const gefilterd = gegevens.uitgaven.filter((u) => {
-    const categorie = gegevens.categorieen.find((c) => c.id === u.categorieId);
-    return u.rekeningId === rekeningId
+  const gefilterd = toestand.gegevens.uitgaven.filter((u) => {
+    const categorie = toestand.gegevens.categorieen.find((c) => c.id === u.categorieId);
+    return u.rekeningId === toestand.rekeningId
       && u.omschrijving.toLowerCase().includes(zoek)
       && (soort === "" || (categorie !== undefined && categorie.soort === soort))
       && (filterCategorie === "" || String(u.categorieId) === filterCategorie)
@@ -63,8 +74,8 @@ function tekenUitgaven(): void {
     lijst.append(maak("p", "text-zacht", "Geen uitgaven gevonden. Pas uw zoekopdracht aan of voeg een uitgave toe."));
   }
   for (const uitgave of gefilterd) {
-    const categorie = gegevens.categorieen.find((c) => c.id === uitgave.categorieId);
-    const door = gegevens.gebruikers.find((g) => g.id === uitgave.gebruikerId);
+    const categorie = toestand.gegevens.categorieen.find((c) => c.id === uitgave.categorieId);
+    const door = toestand.gegevens.gebruikers.find((g) => g.id === uitgave.gebruikerId);
     const ondertitel = `${formatteerDatum(uitgave.datum)} · ${categorie?.naam ?? "Onbekend"} · ingevoerd door ${door?.voornaam ?? "onbekend"}`;
     lijst.append(maakRij(uitgave.omschrijving, ondertitel, formatteerBedrag(uitgave.bedrag),
       () => bewerkUitgave(uitgave),
@@ -100,7 +111,7 @@ function verwijderUitgave(uitgave: Uitgave): void {
   openDialoog("Uitgave verwijderen?",
     `Wilt u "${uitgave.omschrijving}" van ${formatteerBedrag(uitgave.bedrag)} verwijderen? Dit kan u niet ongedaan maken.`,
     "", "Ja, verwijderen", () => {
-      gegevens.uitgaven = gegevens.uitgaven.filter((u) => u.id !== uitgave.id);
+      toestand.gegevens.uitgaven = toestand.gegevens.uitgaven.filter((u) => u.id !== uitgave.id);
       leegUitgaveFormulier();
       bewaarEnTeken("Uw uitgave is verwijderd.");
     });
@@ -109,7 +120,7 @@ function verwijderUitgave(uitgave: Uitgave): void {
 // Leest en controleert het formulier. Daarna volgen de drie waarschuwingen.
 function verwerkUitgaveFormulier(): void {
   const gebruiker = huidigeGebruiker();
-  if (gebruiker === undefined || rekeningId === null) {
+  if (gebruiker === undefined || toestand.rekeningId === null) {
     return;
   }
   const omschrijving = leesVeld("uitgave-omschrijving");
@@ -128,7 +139,7 @@ function verwerkUitgaveFormulier(): void {
     focusOp("uitgave-bedrag");
     return;
   }
-  if (!gegevens.categorieen.some((c) => c.id === categorieId && c.soort !== "vast")) {
+  if (!toestand.gegevens.categorieen.some((c) => c.id === categorieId && c.soort !== "vast")) {
     toonFout("fout-uitgave", "Kies een soort uitgave.");
     focusOp("uitgave-categorie");
     return;
@@ -142,8 +153,8 @@ function verwerkUitgaveFormulier(): void {
   toonFout("fout-uitgave", "");
 
   const uitgave: Uitgave = {
-    id: bewerkUitgaveId ?? volgendId(gegevens.uitgaven.map((u) => u.id)),
-    rekeningId: rekeningId,
+    id: bewerkUitgaveId ?? volgendId(toestand.gegevens.uitgaven.map((u) => u.id)),
+    rekeningId: toestand.rekeningId,
     gebruikerId: gebruiker.id,
     categorieId: categorieId,
     omschrijving: omschrijving,
@@ -159,7 +170,7 @@ function controleerGrootBedrag(uitgave: Uitgave, gebruiker: Gebruiker): void {
     controleerBudget(uitgave);
     return;
   }
-  const persoon = gegevens.vertrouwenspersonen.find((v) => v.gebruikerId === gebruiker.id);
+  const persoon = toestand.gegevens.vertrouwenspersonen.find((v) => v.gebruikerId === gebruiker.id);
   const extra = persoon === undefined
     ? "U heeft nog geen vertrouwenspersoon. Voeg er een toe bij Instellingen, zodat u bij twijfel iemand kan bellen."
     : `Twijfelt u? Bel eerst ${persoon.naam} (${persoon.relatie}): ${persoon.telefoon}`;
@@ -171,12 +182,12 @@ function controleerGrootBedrag(uitgave: Uitgave, gebruiker: Gebruiker): void {
 // Businessregel 7: komt de uitgave boven het budget van haar categorie, dan vragen we eerst
 // om bevestiging en tonen we het bedrag erboven. Exact het budget bereiken mag.
 function controleerBudget(uitgave: Uitgave): void {
-  const erboven = bedragBovenBudget(gegevens, uitgave);
+  const erboven = bedragBovenBudget(toestand.gegevens, uitgave);
   if (erboven === 0) {
     controleerTekort(uitgave);
     return;
   }
-  const categorie = gegevens.categorieen.find((c) => c.id === uitgave.categorieId);
+  const categorie = toestand.gegevens.categorieen.find((c) => c.id === uitgave.categorieId);
   openDialoog("Deze uitgave past niet meer in uw budget",
     `Met deze uitgave zit u in ${formatteerMaand(maandVan(uitgave.datum))} ${formatteerBedrag(erboven)} boven uw budget voor ${categorie?.naam ?? "deze soort uitgave"}. Wilt u ze toch bewaren?`,
     "", "Ja, toch bewaren", () => controleerTekort(uitgave));
@@ -185,7 +196,7 @@ function controleerBudget(uitgave: Uitgave): void {
 // Businessregel 3: komt de maand door deze uitgave in het rood, dan waarschuwen we eerst.
 function controleerTekort(uitgave: Uitgave): void {
   const maand = maandVan(uitgave.datum);
-  const zonderDeze: Gegevens = { ...gegevens, uitgaven: gegevens.uitgaven.filter((u) => u.id !== uitgave.id) };
+  const zonderDeze: Gegevens = { ...toestand.gegevens, uitgaven: toestand.gegevens.uitgaven.filter((u) => u.id !== uitgave.id) };
   const over = berekenMaand(zonderDeze, uitgave.rekeningId, maand).nogTeBesteden - uitgave.bedrag;
   if (over >= 0) {
     bewaarUitgave(uitgave);
@@ -198,19 +209,19 @@ function controleerTekort(uitgave: Uitgave): void {
 
 // Voegt de uitgave toe, of vervangt de oude bij een wijziging.
 function bewaarUitgave(uitgave: Uitgave): void {
-  const wasWijziging = gegevens.uitgaven.some((u) => u.id === uitgave.id);
-  gegevens.uitgaven = gegevens.uitgaven.filter((u) => u.id !== uitgave.id);
-  gegevens.uitgaven.push(uitgave);
+  const wasWijziging = toestand.gegevens.uitgaven.some((u) => u.id === uitgave.id);
+  toestand.gegevens.uitgaven = toestand.gegevens.uitgaven.filter((u) => u.id !== uitgave.id);
+  toestand.gegevens.uitgaven.push(uitgave);
   leegUitgaveFormulier();
   // Businessregel 6: is het budget van deze categorie bijna op, dan zeggen we dat erbij.
-  const waarschuwing = budgetWaarschuwing(gegevens, uitgave.rekeningId, uitgave.categorieId, maandVan(uitgave.datum));
+  const waarschuwing = budgetWaarschuwing(toestand.gegevens, uitgave.rekeningId, uitgave.categorieId, maandVan(uitgave.datum));
   const bevestiging = wasWijziging ? "Uw wijziging is bewaard." : "Uw uitgave is bewaard.";
   bewaarEnTeken(waarschuwing === "" ? bevestiging : `${bevestiging} ${waarschuwing}`);
 }
 
 // ---------- Vaste kosten ----------
 
-function leegVastFormulier(): void {
+export function leegVastFormulier(): void {
   bewerkVastId = null;
   vulVeld("vast-naam", "");
   vulVeld("vast-bedrag", "");
@@ -222,9 +233,9 @@ function leegVastFormulier(): void {
   toonFout("fout-vast", "");
 }
 
-function tekenVasteKosten(): void {
+export function tekenVasteKosten(): void {
   // De keuzelijst met de soorten vaste kosten (huur, water, ...).
-  const soortOpties: [string, string][] = gegevens.categorieen
+  const soortOpties: [string, string][] = toestand.gegevens.categorieen
     .filter((c) => c.soort === "vast")
     .map((c): [string, string] => [String(c.id), c.naam]);
   const gekozenSoort = leesVeld("vast-categorie");
@@ -232,7 +243,7 @@ function tekenVasteKosten(): void {
 
   const lijst = element("lijst-vast");
   lijst.replaceChildren();
-  const kosten = gegevens.vasteKosten.filter((k) => k.rekeningId === rekeningId);
+  const kosten = toestand.gegevens.vasteKosten.filter((k) => k.rekeningId === toestand.rekeningId);
   const perMaand = kosten.filter((k) => k.actief).reduce((som, k) => som + bedragPerMaand(k), 0);
   const actief = kosten.filter((k) => k.actief).length;
   element("vast-totaal").textContent =
@@ -242,7 +253,7 @@ function tekenVasteKosten(): void {
   }
   for (const kost of kosten) {
     // Bij een jaarlijkse kost tonen we ook het bedrag per maand (businessregel 1).
-    const soort = gegevens.categorieen.find((c) => c.id === kost.categorieId);
+    const soort = toestand.gegevens.categorieen.find((c) => c.id === kost.categorieId);
     let ondertitel = kost.frequentie === "jaarlijks"
       ? `Eén keer per jaar ${formatteerBedrag(kost.bedrag)}. Dat is ${formatteerBedrag(bedragPerMaand(kost))} per maand.`
       : "Elke maand";
@@ -266,7 +277,7 @@ function tekenVasteKosten(): void {
       () => openDialoog("Vaste kost verwijderen?",
         `Wilt u "${kost.naam}" verwijderen? Dit kan u niet ongedaan maken.`,
         "", "Ja, verwijderen", () => {
-          gegevens.vasteKosten = gegevens.vasteKosten.filter((k) => k.id !== kost.id);
+          toestand.gegevens.vasteKosten = toestand.gegevens.vasteKosten.filter((k) => k.id !== kost.id);
           leegVastFormulier();
           bewaarEnTeken("Uw vaste kost is verwijderd.");
         })));
@@ -274,7 +285,7 @@ function tekenVasteKosten(): void {
 }
 
 function verwerkVastFormulier(): void {
-  if (rekeningId === null) {
+  if (toestand.rekeningId === null) {
     return;
   }
   const naam = leesVeld("vast-naam");
@@ -293,7 +304,7 @@ function verwerkVastFormulier(): void {
     focusOp("vast-bedrag");
     return;
   }
-  if (!gegevens.categorieen.some((c) => c.id === categorieId && c.soort === "vast")) {
+  if (!toestand.gegevens.categorieen.some((c) => c.id === categorieId && c.soort === "vast")) {
     toonFout("fout-vast", "Kies een soort vaste kost.");
     focusOp("vast-categorie");
     return;
@@ -305,8 +316,8 @@ function verwerkVastFormulier(): void {
   }
 
   const kost: VasteKost = {
-    id: bewerkVastId ?? volgendId(gegevens.vasteKosten.map((k) => k.id)),
-    rekeningId: rekeningId,
+    id: bewerkVastId ?? volgendId(toestand.gegevens.vasteKosten.map((k) => k.id)),
+    rekeningId: toestand.rekeningId,
     categorieId: categorieId,
     naam: naam,
     bedrag: bedrag.waarde,
@@ -316,19 +327,19 @@ function verwerkVastFormulier(): void {
   const wasWijziging = bewerkVastId !== null;
   // Bij een wijziging blijft de kost op dezelfde plaats in de lijst staan.
   if (wasWijziging) {
-    gegevens.vasteKosten = gegevens.vasteKosten.map((k) => (k.id === kost.id ? kost : k));
+    toestand.gegevens.vasteKosten = toestand.gegevens.vasteKosten.map((k) => (k.id === kost.id ? kost : k));
   } else {
-    gegevens.vasteKosten.push(kost);
+    toestand.gegevens.vasteKosten.push(kost);
   }
   leegVastFormulier();
   // Businessregel 6: is het budget voor deze soort vaste kost bijna op of op, dan zeggen we dat erbij.
-  const waarschuwing = budgetWaarschuwing(gegevens, rekeningId, kost.categorieId, gekozenMaand);
+  const waarschuwing = budgetWaarschuwing(toestand.gegevens, toestand.rekeningId, kost.categorieId, toestand.gekozenMaand);
   const bevestiging = wasWijziging ? "Uw wijziging is bewaard." : "Uw vaste kost is bewaard.";
   bewaarEnTeken(waarschuwing === "" ? bevestiging : `${bevestiging} ${waarschuwing}`);
 }
 
 // Koppelt de formulieren, de knoppen en de filters van dit scherm.
-function koppelUitgaven(): void {
+export function koppelUitgaven(): void {
   bijVerzenden("formulier-uitgave", verwerkUitgaveFormulier);
   bijVerzenden("formulier-vast", verwerkVastFormulier);
   bijKlik("uitgave-annuleer", leegUitgaveFormulier);

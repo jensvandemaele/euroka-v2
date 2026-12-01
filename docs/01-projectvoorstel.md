@@ -60,8 +60,9 @@ Alle gegevens in dit document en in de app zijn fictief.
 | Technologie | Waarom | Waarvoor | Hoe ze samenwerkt met de rest |
 |---|---|---|---|
 | HTML | De structuur van elke webpagina | Eén pagina `index.html` met een sectie per scherm | De scripts zoeken elementen op hun `id` |
-| Tailwind CSS v4 | Snel een consistente, responsieve stijl | Kleuren, lettertypes, rasters en breekpunten | De Tailwind CLI leest `index.html` en `src/` en schrijft `dist/output.css` |
-| TypeScript | Fouten vinden vóór de browser ze toont | Alle logica: gegevens, berekeningen, validatie, schermen | `tsc` zet `src/*.ts` om naar `dist/*.js`, die `index.html` in volgorde laadt |
+| Tailwind CSS v4 | Snel een consistente, responsieve stijl | Kleuren, lettertypes, rasters en breekpunten | De Tailwind-plugin van Vite leest `index.html` en `src/` en maakt de CSS |
+| Vite | De CSS en de JavaScript bundelen | `npm run dev` om te werken, `npm run bouw` om de map `dist` te maken | Leest `index.html`, volgt `src/start.ts` en `src/input.css` |
+| TypeScript | Fouten vinden vóór de browser ze toont | Alle logica: gegevens, berekeningen, validatie, schermen | `tsc` kijkt na; Vite zet de modules om en bundelt ze |
 | `localStorage` | Gegevens bewaren zonder backend | De gesimuleerde gegevens van de frontend | `data.ts` leest en schrijft JSON en kijkt alles na met type guards |
 | PostgreSQL en SQL | Een echte relationele database | Elf tabellen, testgegevens en 25 query's | Staat los van de frontend; de types in `types.ts` volgen de tabellen |
 | Git en GitHub | Versiebeheer en samenwerken | De code delen en elkaars werk nakijken | GitHub Pages publiceert de repository |
@@ -69,15 +70,15 @@ Alle gegevens in dit document en in de app zijn fictief.
 
 Aanvullende hulpmiddelen: VS Code, Node.js (alleen om te bouwen), TablePlus of `psql` voor de database.
 
-We gebruiken alleen de leerstof van de cursus: TypeScript tot en met hoofdstuk 10 en SQL tot en met hoofdstuk 9. Er is geen framework, geen bundler, geen `import` of `export` en geen `async`.
+We gebruiken alleen de leerstof van de cursus: TypeScript tot en met hoofdstuk 10 en SQL tot en met hoofdstuk 9. Er is geen framework en geen `async`. `import` en `export` zijn er alleen omdat Vite, dat de docent vroeg, modules nodig heeft.
 
 ## 4. Architectuur
 
 ```
 Browser
   index.html            de ene pagina met alle schermen
-  dist/output.css       de stijl (gebouwd door Tailwind)
-  dist/*.js             de logica (gebouwd door tsc)
+  dist/assets/*.css     de stijl (gebundeld door Vite met Tailwind)
+  dist/assets/*.js      de logica (gebundeld door Vite)
   localStorage          de gesimuleerde gegevens
 
 Los daarvan, lokaal:

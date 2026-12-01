@@ -10,10 +10,10 @@ Duo 3 (Jens en Afaf), Syntra West, Full Stack Development.
 | Responsiviteit en grootte van knoppen | 144 van 144 metingen in orde | idem; 6 breedtes, 2 weergaven, 12 toestanden |
 | Database: structuur, testgegevens en 25 query's | alles loopt zonder fout; elk resultaat komt overeen met het commentaar "Verwacht" | PostgreSQL 16.15 (Linux), met `psql` |
 | Database: integriteitsregels | 14 van 14 foute opdrachten worden geweigerd | idem |
-| TypeScript (`strict`) en Tailwind bouwen | geen fouten | Node.js 22 |
+| TypeScript (`strict`) en bouwen met Vite | geen fouten | Node.js 22, Vite 8 |
 | Leerstofgrenzen | geen enkele verboden constructie gevonden | doorzocht met `grep` |
 
-De datum stond in de browsertests vast op 1 december 2026, zodat de uitkomsten elke keer dezelfde zijn.
+De datum stond in de browsertests vast op 1 december 2026, zodat de uitkomsten elke keer dezelfde zijn. De functionele tests liepen tegen de ontwikkelserver van Vite (`npm run dev`), de responsieve metingen tegen de gebouwde bundel (`npm run voorbeeld`).
 
 ### Nog niet getest: te doen door Jens en Afaf vóór de verdediging
 

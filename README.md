@@ -38,17 +38,26 @@ Praktijkopdracht "Van idee tot live webapplicatie" (Syntra West, Full Stack Deve
 
 ## Openen in VS Code
 
+Nodig: Node.js 20 of hoger.
+
 1. Open VS Code, kies **File > Open Folder** en kies deze map.
 2. Open een terminal in VS Code (**Terminal > New Terminal**) en voer uit:
 
    ```
    npm install
-   npm run bouw
+   npm run dev
    ```
 
-3. Open `index.html` in een browser (dubbelklik, of met de extensie Live Server).
+3. Open het adres dat in de terminal verschijnt (meestal `http://localhost:5173`). De pagina ververst vanzelf bij elke bewaarde wijziging.
 
-De map `dist` is al gebouwd, dus `index.html` werkt ook zonder stap 2. Na elke wijziging in `src` voer je `npm run bouw` opnieuw uit. Tijdens het werken kan je in twee terminals `npm run kijk:ts` en `npm run kijk:css` laten lopen: die bouwen opnieuw bij elke bewaarde wijziging.
+`index.html` openen met een dubbelklik werkt niet meer: de browser laadt modules alleen via een server, en die start `npm run dev`.
+
+| Opdracht | Wat ze doet |
+|---|---|
+| `npm run dev` | start de ontwikkelserver van Vite |
+| `npm run controleer` | laat TypeScript alle bestanden nakijken, zonder iets te bouwen |
+| `npm run bouw` | kijkt na met TypeScript en bundelt daarna alles in de map `dist` |
+| `npm run voorbeeld` | toont de gebouwde map `dist` op `http://localhost:4173` |
 
 **Aanmelden in de demo:** `maria.declercq@voorbeeld.be` of `roger.vanhoutte@voorbeeld.be`, testwachtwoord `demo1234`.
 
@@ -71,7 +80,9 @@ De map `dist` is al gebouwd, dus `index.html` werkt ook zonder stap 2. Na elke w
 | `src/scherm-instellingen.ts` | Vertrouwenspersoon, voorkeuren, testgegevens terugzetten |
 | `src/scherm-contact.ts` | Contact en hulp |
 | `src/start.ts` | Alles tekenen, alle klikken koppelen en de app starten |
-| `dist/` | Het gebouwde resultaat: `.js` en `output.css` |
+| `vite.config.js` | De instellingen van Vite: relatieve paden en de Tailwind-plugin |
+| `.github/workflows/publiceer.yml` | Bouwt de app en zet de map `dist` op GitHub Pages bij elke push naar `main` |
+| `dist/` | Het gebouwde resultaat van `npm run bouw`: één HTML-, één CSS- en één JavaScript-bestand, plus logo en lettertypes. Staat niet in de repository (`.gitignore`) |
 | `fonts/` | De lettertypes Anton en Atkinson Hyperlegible, met hun licentie (OFL) |
 | `docs/` | Het dossier: projectvoorstel, technische documentatie, testrapport, ERD en schermafbeeldingen |
 | `img/` | Het eigen logo van Euroka: liggend voor de kop, gestapeld voor het startscherm, en het icoon voor het tabblad |
@@ -83,12 +94,22 @@ De map `dist` is al gebouwd, dus `index.html` werkt ook zonder stap 2. Na elke w
 | Technologie | Waarom | Hoe werkt ze samen met de rest |
 |---|---|---|
 | HTML | De structuur van de pagina, met `<label>` bij elk veld | `ui.ts` zoekt elementen op hun `id` |
-| Tailwind CSS v4 (CLI) | Snel een consistente, responsieve stijl zonder eigen CSS-bestanden vol regels | De CLI leest `index.html` en `src/` en schrijft `dist/output.css` |
-| TypeScript | Fouten vinden vóór de browser ze toont; types die de database volgen | `tsc` zet `src/*.ts` om naar `dist/*.js` |
+| Tailwind CSS v4 | Snel een consistente, responsieve stijl zonder eigen CSS-bestanden vol regels | De Tailwind-plugin van Vite leest `index.html` en `src/` en maakt de CSS |
+| TypeScript | Fouten vinden vóór de browser ze toont; types die de database volgen | `tsc` kijkt alleen na (`npm run controleer`); Vite zet de `.ts`-bestanden om naar JavaScript |
+| Vite | Bundelt de CSS en de JavaScript, verder niets | Leest `index.html`, volgt `src/start.ts` en `src/input.css`, en schrijft één CSS- en één JavaScript-bestand naar `dist` |
 | `localStorage` | Gegevens blijven bewaard zonder backend | `data.ts` leest en schrijft JSON |
 | PostgreSQL | De echte relationele database, los van de frontend | De types in `types.ts` volgen de tabellen |
 
-Er is bewust geen framework, geen bundler en geen `import`/`export`: de `.ts`-bestanden zijn gewone scripts die `index.html` in volgorde laadt: `data.js`, `logica.js`, `ui.js`, dan één script per scherm (`scherm-….js`) en als laatste `start.js`. Alle scripts delen één globale ruimte: een functie uit het ene bestand kan je in het andere gewoon aanroepen. De volgorde telt alleen voor wat meteen bij het laden uitgevoerd wordt: `ui.js` leest de gegevens (dus na `data.js` en `logica.js`), en `start.js` start de app (dus na alle schermen). De code gebruikt alleen TypeScript uit hoofdstuk 1 tot 10 van de cursus, en SQL uit hoofdstuk 1 tot 9.
+Er is geen framework. Vite dient alleen om de CSS en de JavaScript te bundelen: geen extra plugins behalve die van Tailwind, geen omgevingsvariabelen en geen import van afbeeldingen of CSS in de code.
+
+Omdat Vite alleen modules bundelt, zijn de `.ts`-bestanden modules. Elk bestand zegt met `export` wat het deelt en met `import` wat het van een ander bestand gebruikt. `index.html` laadt nog één script, `src/start.ts`; dat importeert de schermen, die op hun beurt `ui.ts`, `logica.ts` en `data.ts` importeren.
+
+Twee dingen volgen daaruit:
+
+- **De gedeelde toestand zit in één object.** Een bestand mag een geïmporteerde variabele niet opnieuw toewijzen, maar een eigenschap van een geïmporteerd object wel. Daarom staan de gegevens, wie aangemeld is, de gekozen rekening, de gekozen maand, de weergave en de actie van het bevestigingsscherm samen in het object `toestand` in `ui.ts`. Overal staat dus `toestand.rekeningId` in plaats van `rekeningId`.
+- **Sommige bestanden importeren elkaar.** `ui.ts` gebruikt `tekenAlles` uit `start.ts`, en `start.ts` gebruikt `ui.ts`. Dat mag, omdat geen van beide de ander nodig heeft op het moment van laden: de functies worden pas aangeroepen als de app gestart is.
+
+Buiten `import` en `export` gebruikt de code alleen TypeScript uit hoofdstuk 1 tot 10 van de cursus, en SQL uit hoofdstuk 1 tot 9.
 
 ## De database
 
@@ -150,7 +171,7 @@ De cursus werkt in de terminal, niet in een webpagina. Deze onderdelen staan in 
 | `Number(tekst)` en `Number.isNaN` | van een tekst een getal maken: een ingetikt bedrag, een nummer uit een keuzelijst, de dag en maand uit een datum | `src/logica.ts`, de schermbestanden en één keer in `src/data.ts` |
 | `new Date()` met `getFullYear`, `getMonth`, `getDate` | de datum van vandaag | alleen in de functie `vandaag` in `src/logica.ts` |
 
-Er is geen `import`, `export`, `async`, `await`, `Promise`, `fetch`, `setTimeout`, eigen generic, `enum`, `any` of bibliotheek gebruikt.
+`import` en `export` staan in elk bestand, omdat Vite alleen modules bundelt; de docent liet de limiet daarvoor los. Er is geen `async`, `await`, `Promise`, `fetch`, `setTimeout`, eigen generic, `enum`, `any` of bibliotheek in de code van de app gebruikt. `vite.config.js` gebruikt `defineConfig` en de Tailwind-plugin: dat is instelling, geen code van de app.
 
 ## Businessregels
 
@@ -189,16 +210,19 @@ De frontend kijkt deze regels na. In een echte toepassing doet de backend dat.
 
 ## Publiceren (gratis)
 
-1. Zet het project in een GitHub-repository (ook de map `dist`).
-2. Ga in de repository naar **Settings > Pages**, kies de branch `main` en de map `/ (root)`.
-3. Na een minuut staat de app online op `https://<gebruikersnaam>.github.io/<repository>/`.
+De map `dist` staat niet in de repository. GitHub bouwt ze zelf:
+
+1. Ga in de repository naar **Settings > Pages** en kies bij **Source** de optie **GitHub Actions**.
+2. Push naar `main`. De workflow `.github/workflows/publiceer.yml` voert `npm ci` en `npm run bouw` uit en zet de map `dist` online.
+3. Na een paar minuten staat de app op `https://<gebruikersnaam>.github.io/<repository>/`. Het verloop zie je onder het tabblad **Actions**.
 
 ## Kosten
 
 | Dienst | Kost | Limiet of aandachtspunt |
 |---|---|---|
 | GitHub en GitHub Pages | € 0 | Een gratis account publiceert alleen vanuit een publieke repository |
-| Tailwind CSS, TypeScript | € 0 | Open source |
+| Tailwind CSS, TypeScript, Vite | € 0 | Open source |
+| GitHub Actions | € 0 | Gratis voor publieke repositories |
 | Lettertypes Anton en Atkinson Hyperlegible | € 0 | Open licentie (OFL). Ze staan lokaal in `fonts/`, met de licentietekst erbij; de app laadt niets van de servers van Google |
 | PostgreSQL | € 0 | Draait lokaal |
 | TablePlus | € 0 | De gratis versie laat maar twee tabs toe |

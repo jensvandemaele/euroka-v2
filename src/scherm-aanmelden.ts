@@ -1,15 +1,28 @@
 // scherm-aanmelden.ts
 // Scherm 1: aanmelden, een account maken en afmelden. Aanmelden is gesimuleerd.
 
+import type { Controle, Gebruiker, Rekening } from "./types";
+import { bewaarSessie, bewaarWeergave, TEST_WACHTWOORD } from "./data";
+import {
+  controleerEmail, controleerTekst, maakKoppelcode, maandVan, rekeningenVan, startMaand, vandaag,
+  volgendId,
+} from "./logica";
+import {
+  bewaarEnTeken, bijKlik, bijVerzenden, focusOp, leesVeld, pasTekstgrootteToe, pasWeergaveToe, toestand,
+  toonAangemeld, toonFout, toonMelding, toonScherm, verbergMelding, vulVeld,
+} from "./ui";
+import { leegContactFormulier, tekenContact } from "./scherm-contact";
+import { tekenAlles } from "./start";
+
 // Meldt een gebruiker aan en kiest zijn eerste rekening.
-function startSessie(gebruiker: Gebruiker): void {
-  aangemeldId = gebruiker.id;
+export function startSessie(gebruiker: Gebruiker): void {
+  toestand.aangemeldId = gebruiker.id;
   bewaarSessie(gebruiker.id);
-  const rekeningen = rekeningenVan(gegevens, gebruiker.id);
-  rekeningId = rekeningen.length > 0 ? rekeningen[0].id : null;
-  gekozenMaand = rekeningId === null ? maandVan(vandaag()) : startMaand(gegevens, rekeningId, vandaag());
-  weergave = gebruiker.weergave;
-  bewaarWeergave(weergave);
+  const rekeningen = rekeningenVan(toestand.gegevens, gebruiker.id);
+  toestand.rekeningId = rekeningen.length > 0 ? rekeningen[0].id : null;
+  toestand.gekozenMaand = toestand.rekeningId === null ? maandVan(vandaag()) : startMaand(toestand.gegevens, toestand.rekeningId, vandaag());
+  toestand.weergave = gebruiker.weergave;
+  bewaarWeergave(toestand.weergave);
   pasWeergaveToe();
   pasTekstgrootteToe(gebruiker.tekstgrootte);
   toonAangemeld(true);
@@ -21,7 +34,7 @@ function startSessie(gebruiker: Gebruiker): void {
 function meldAan(): void {
   const email = leesVeld("aanmeld-email").toLowerCase();
   const wachtwoord = leesVeld("aanmeld-wachtwoord");
-  const gebruiker = gegevens.gebruikers.find((g) => g.email.toLowerCase() === email);
+  const gebruiker = toestand.gegevens.gebruikers.find((g) => g.email.toLowerCase() === email);
   if (gebruiker === undefined || wachtwoord !== TEST_WACHTWOORD) {
     toonFout("fout-aanmelden", "Het e-mailadres of het testwachtwoord klopt niet. Het testwachtwoord is demo1234.");
     focusOp("aanmeld-email");
@@ -41,7 +54,7 @@ function maakAccount(): void {
   const controles: [Controle, string][] = [
     [controleerTekst(voornaam, "Vul uw voornaam in."), "registreer-voornaam"],
     [controleerTekst(naam, "Vul uw familienaam in."), "registreer-naam"],
-    [controleerEmail(email, gegevens.gebruikers), "registreer-email"],
+    [controleerEmail(email, toestand.gegevens.gebruikers), "registreer-email"],
   ];
   for (const [controle, veld] of controles) {
     if (controle.soort === "fout") {
@@ -54,17 +67,17 @@ function maakAccount(): void {
 
   // Zoals query 13: een account, een eigen zichtrekening en de toegang als eigenaar.
   const gebruiker: Gebruiker = {
-    id: volgendId(gegevens.gebruikers.map((g) => g.id)),
+    id: volgendId(toestand.gegevens.gebruikers.map((g) => g.id)),
     voornaam: voornaam,
     naam: naam,
     email: email,
     wachtwoordHash: "fictieve-hash-demo",
-    weergave: weergave,
+    weergave: toestand.weergave,
     tekstgrootte: "groot",
     alarmBedrag: 250,
     aangemaaktOp: vandaag(),
   };
-  const nieuweRekeningId = volgendId(gegevens.rekeningen.map((r) => r.id));
+  const nieuweRekeningId = volgendId(toestand.gegevens.rekeningen.map((r) => r.id));
   const rekening: Rekening = {
     id: nieuweRekeningId,
     naam: `Zichtrekening ${voornaam}`,
@@ -72,9 +85,9 @@ function maakAccount(): void {
     koppelcode: maakKoppelcode(nieuweRekeningId),
     aangemaaktOp: vandaag(),
   };
-  gegevens.gebruikers.push(gebruiker);
-  gegevens.rekeningen.push(rekening);
-  gegevens.toegangen.push({ gebruikerId: gebruiker.id, rekeningId: rekening.id, rol: "eigenaar", sinds: vandaag() });
+  toestand.gegevens.gebruikers.push(gebruiker);
+  toestand.gegevens.rekeningen.push(rekening);
+  toestand.gegevens.toegangen.push({ gebruikerId: gebruiker.id, rekeningId: rekening.id, rol: "eigenaar", sinds: vandaag() });
 
   vulVeld("registreer-voornaam", "");
   vulVeld("registreer-naam", "");
@@ -83,9 +96,9 @@ function maakAccount(): void {
   bewaarEnTeken(`Welkom, ${voornaam}. Uw account en uw zichtrekening zijn gemaakt.`);
 }
 
-function meldAf(): void {
-  aangemeldId = null;
-  rekeningId = null;
+export function meldAf(): void {
+  toestand.aangemeldId = null;
+  toestand.rekeningId = null;
   bewaarSessie(null);
   pasTekstgrootteToe("normaal");
   toonAangemeld(false);
@@ -96,7 +109,7 @@ function meldAf(): void {
 }
 
 // Koppelt de formulieren en knoppen van dit scherm.
-function koppelAanmelden(): void {
+export function koppelAanmelden(): void {
   bijVerzenden("formulier-aanmelden", meldAan);
   bijVerzenden("formulier-registreren", maakAccount);
   bijKlik("knop-afmelden", meldAf);

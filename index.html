@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="nl-BE" id="pagina">
-<!-- De kop: instellingen die je niet ziet (tekenset, breedte op smartphone, titel, icoon) en de stijl uit dist/output.css, gebouwd door Tailwind uit src/input.css. -->
+<!-- De kop: instellingen die je niet ziet (tekenset, breedte op smartphone, titel, icoon) en de stijl uit src/input.css, die Vite met Tailwind tot één CSS-bestand bundelt. -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
   <meta name="description" content="Euroka is een eenvoudige budget-app voor alle leeftijden, met een seniorenweergave: zie in één cirkel wat vast is, wat u uitgaf en wat u nog kan besteden.">
   <link rel="icon" type="image/png" href="img/euroka-icoon.png">
   <link rel="apple-touch-icon" href="img/euroka-icoon.png">
-  <link rel="stylesheet" href="dist/output.css">
+  <link rel="stylesheet" href="./src/input.css">
 </head>
 <body>
   <!-- Onzichtbare link voor wie met het toetsenbord werkt: springt meteen naar de inhoud. -->
@@ -561,19 +561,8 @@
     <p>Euroka is een demo met fictieve gegevens. Niets wordt naar een server gestuurd: alles blijft in deze browser.</p>
   </footer>
 
-  <!-- De volgorde telt: eerst de gegevens en de logica, dan wat de schermen delen (ui),
-       dan één script per scherm, en als laatste start.js dat de app start -->
-  <script src="dist/data.js"></script>
-  <script src="dist/logica.js"></script>
-  <script src="dist/ui.js"></script>
-  <script src="dist/scherm-aanmelden.js"></script>
-  <script src="dist/scherm-overzicht.js"></script>
-  <script src="dist/scherm-inkomsten.js"></script>
-  <script src="dist/scherm-uitgaven.js"></script>
-  <script src="dist/scherm-budgetten.js"></script>
-  <script src="dist/scherm-rekening.js"></script>
-  <script src="dist/scherm-instellingen.js"></script>
-  <script src="dist/scherm-contact.js"></script>
-  <script src="dist/start.js"></script>
+  <!-- Eén script: start.ts importeert de andere bestanden. Vite bundelt ze bij "npm run bouw"
+       tot één JavaScript-bestand in de map dist. -->
+  <script type="module" src="./src/start.ts"></script>
 </body>
 </html>

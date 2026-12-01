@@ -2,17 +2,28 @@
 // Scherm 2: het overzicht van één maand, met het grote getal, het cirkeldiagram,
 // de budgetten die aandacht vragen en de laatste uitgaven.
 
-function tekenOverzicht(): void {
-  if (rekeningId === null) {
+import {
+  berekenMaand, berekenSaldo, budgettenVanMaand, formatteerBedrag, formatteerDatum, formatteerMaand,
+  maakCirkelCss, maakDiagramDelen, maandVan, rondGeheel, totaalPerCategorie, vandaag, volgendeMaand,
+  vorigeMaand,
+} from "./logica";
+import {
+  bijKlik, element, focusOp, kiesMaand, leesVeld, maak, tekenMaandknoppen, toestand, toon, toonFout,
+  toonScherm, vulVeld,
+} from "./ui";
+import { maakBudgetBlok } from "./scherm-budgetten";
+
+export function tekenOverzicht(): void {
+  if (toestand.rekeningId === null) {
     return;
   }
   // De maandkiezer toont de gekozen maand. Een maand in de toekomst kan je niet kiezen.
   tekenMaandknoppen();
-  vulVeld("kies-maand", gekozenMaand);
+  vulVeld("kies-maand", toestand.gekozenMaand);
   element("kies-maand").setAttribute("max", maandVan(vandaag()));
 
-  const overzicht = berekenMaand(gegevens, rekeningId, gekozenMaand);
-  element("overzicht-titel").textContent = `Uw maand ${formatteerMaand(gekozenMaand)}`;
+  const overzicht = berekenMaand(toestand.gegevens, toestand.rekeningId, toestand.gekozenMaand);
+  element("overzicht-titel").textContent = `Uw maand ${formatteerMaand(toestand.gekozenMaand)}`;
 
   // Het grote getal, of een duidelijke melding bij een tekort.
   const bedrag = element("overzicht-bedrag");
@@ -31,7 +42,7 @@ function tekenOverzicht(): void {
   }
 
   // Businessregel 6: de budgetten die bijna op of overschreden zijn, in beide weergaven.
-  const aandacht = budgettenVanMaand(gegevens, rekeningId, gekozenMaand)
+  const aandacht = budgettenVanMaand(toestand.gegevens, toestand.rekeningId, toestand.gekozenMaand)
     .filter((b) => b.toestand !== "binnen budget");
   toon("overzicht-budgetten", aandacht.length > 0);
   const budgetLijst = element("overzicht-budget-lijst");
@@ -57,7 +68,7 @@ function tekenOverzicht(): void {
     legende.append(rij);
   }
 
-  element("overzicht-saldo").textContent = formatteerBedrag(berekenSaldo(gegevens, rekeningId));
+  element("overzicht-saldo").textContent = formatteerBedrag(berekenSaldo(toestand.gegevens, toestand.rekeningId));
 
   // Alleen zichtbaar in de standaardweergave: drie kerncijfers en de uitgaven per soort.
   element("tegel-inkomsten").textContent = formatteerBedrag(overzicht.inkomsten);
@@ -65,7 +76,7 @@ function tekenOverzicht(): void {
   element("tegel-uitgegeven").textContent = formatteerBedrag(overzicht.noodzaak + overzicht.vrijeTijd);
   const perCategorie = element("per-categorie");
   perCategorie.replaceChildren();
-  const totalen = totaalPerCategorie(gegevens, rekeningId, gekozenMaand);
+  const totalen = totaalPerCategorie(toestand.gegevens, toestand.rekeningId, toestand.gekozenMaand);
   if (totalen.length === 0) {
     perCategorie.append(maak("p", "text-zacht", "Deze maand zijn er nog geen uitgaven."));
   }
@@ -87,8 +98,8 @@ function tekenOverzicht(): void {
   }
 
   // De laatste vijf uitgaven van deze rekening.
-  const laatste = gegevens.uitgaven
-    .filter((u) => u.rekeningId === rekeningId)
+  const laatste = toestand.gegevens.uitgaven
+    .filter((u) => u.rekeningId === toestand.rekeningId)
     .sort((a, b) => b.datum.localeCompare(a.datum))
     .slice(0, 5);
   const lijst = element("laatste-uitgaven");
@@ -105,10 +116,10 @@ function tekenOverzicht(): void {
 }
 
 // Koppelt de knoppen en de maandkiezer van dit scherm.
-function koppelOverzicht(): void {
+export function koppelOverzicht(): void {
   element("kies-maand").addEventListener("input", () => kiesMaand(leesVeld("kies-maand")));
-  bijKlik("overzicht-vorige", () => kiesMaand(vorigeMaand(gekozenMaand)));
-  bijKlik("overzicht-volgende", () => kiesMaand(volgendeMaand(gekozenMaand)));
+  bijKlik("overzicht-vorige", () => kiesMaand(vorigeMaand(toestand.gekozenMaand)));
+  bijKlik("overzicht-volgende", () => kiesMaand(volgendeMaand(toestand.gekozenMaand)));
   bijKlik("knop-naar-uitgaven", () => {
     toonScherm("uitgaven");
     focusOp("uitgave-omschrijving");

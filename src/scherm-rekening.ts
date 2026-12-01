@@ -1,24 +1,33 @@
 // scherm-rekening.ts
 // Scherm 6: de zichtrekening, een maand afsluiten en samen beheren met een koppelcode.
 
-function tekenRekening(): void {
-  if (rekeningId === null) {
+import {
+  berekenMaand, berekenSaldo, formatteerBedrag, formatteerDatum, formatteerMaand, maandenMetGegevens,
+  magAfsluiten, startMaand, tweeCijfers, vandaag, zoekRekeningMetCode,
+} from "./logica";
+import {
+  bewaarEnTeken, bijVerzenden, element, focusOp, leesVeld, maak, openDialoog, toestand, toonFout,
+  vulKeuzelijst, vulVeld,
+} from "./ui";
+
+export function tekenRekening(): void {
+  if (toestand.rekeningId === null) {
     return;
   }
-  const huidigeRekeningId = rekeningId;
-  const rekening = gegevens.rekeningen.find((r) => r.id === huidigeRekeningId);
+  const huidigeRekeningId = toestand.rekeningId;
+  const rekening = toestand.gegevens.rekeningen.find((r) => r.id === huidigeRekeningId);
   if (rekening === undefined) {
     return;
   }
   element("rekening-naam").textContent = rekening.naam;
-  element("rekening-saldo").textContent = formatteerBedrag(berekenSaldo(gegevens, rekening.id));
+  element("rekening-saldo").textContent = formatteerBedrag(berekenSaldo(toestand.gegevens, rekening.id));
   element("rekening-code").textContent = rekening.koppelcode;
 
   // Alleen maanden die voorbij zijn en nog niet afgesloten zijn, kan u afsluiten.
-  const afTeSluiten = maandenMetGegevens(gegevens, rekening.id, vandaag())
-    .filter((m) => magAfsluiten(gegevens, rekening.id, m, vandaag()).soort === "ok");
+  const afTeSluiten = maandenMetGegevens(toestand.gegevens, rekening.id, vandaag())
+    .filter((m) => magAfsluiten(toestand.gegevens, rekening.id, m, vandaag()).soort === "ok");
   const opties: [string, string][] = afTeSluiten.map((m): [string, string] =>
-    [m, `${formatteerMaand(m)}: ${formatteerBedrag(berekenMaand(gegevens, rekening.id, m).nogTeBesteden)} over`]);
+    [m, `${formatteerMaand(m)}: ${formatteerBedrag(berekenMaand(toestand.gegevens, rekening.id, m).nogTeBesteden)} over`]);
   if (opties.length === 0) {
     opties.push(["", "Er is geen maand om af te sluiten"]);
   }
@@ -26,7 +35,7 @@ function tekenRekening(): void {
 
   const lijst = element("lijst-maandsaldi");
   lijst.replaceChildren();
-  const saldi = gegevens.maandsaldi
+  const saldi = toestand.gegevens.maandsaldi
     .filter((m) => m.rekeningId === rekening.id)
     .sort((a, b) => (b.jaar * 100 + b.maand) - (a.jaar * 100 + a.maand));
   if (saldi.length === 0) {
@@ -41,8 +50,8 @@ function tekenRekening(): void {
 
   const toegangLijst = element("lijst-toegang");
   toegangLijst.replaceChildren();
-  for (const toegang of gegevens.toegangen.filter((t) => t.rekeningId === rekening.id)) {
-    const persoon = gegevens.gebruikers.find((g) => g.id === toegang.gebruikerId);
+  for (const toegang of toestand.gegevens.toegangen.filter((t) => t.rekeningId === rekening.id)) {
+    const persoon = toestand.gegevens.gebruikers.find((g) => g.id === toegang.gebruikerId);
     if (persoon !== undefined) {
       const rij = maak("div", "flex flex-wrap justify-between gap-x-3 gap-y-1 border-b border-rand pb-2", "");
       rij.append(maak("span", "", `${persoon.voornaam} ${persoon.naam}`));
@@ -54,27 +63,27 @@ function tekenRekening(): void {
 
 // Businessregel 4: het overschot van een voorbije maand gaat naar de zichtrekening.
 function sluitMaandAf(): void {
-  if (rekeningId === null) {
+  if (toestand.rekeningId === null) {
     return;
   }
-  const huidigeRekeningId = rekeningId;
+  const huidigeRekeningId = toestand.rekeningId;
   const maand = leesVeld("afsluit-maand");
   if (maand === "") {
     toonFout("fout-afsluiten", "Er is geen maand om af te sluiten. Een maand moet eerst voorbij zijn.");
     return;
   }
-  const controle = magAfsluiten(gegevens, huidigeRekeningId, maand, vandaag());
+  const controle = magAfsluiten(toestand.gegevens, huidigeRekeningId, maand, vandaag());
   if (controle.soort === "fout") {
     toonFout("fout-afsluiten", controle.reden);
     return;
   }
   toonFout("fout-afsluiten", "");
-  const overschot = berekenMaand(gegevens, huidigeRekeningId, maand).nogTeBesteden;
+  const overschot = berekenMaand(toestand.gegevens, huidigeRekeningId, maand).nogTeBesteden;
   openDialoog(`${formatteerMaand(maand)} afsluiten?`,
     `Er bleef ${formatteerBedrag(overschot)} over. Dat bedrag komt op uw zichtrekening. Een afgesloten maand kan u niet opnieuw afsluiten.`,
     "", "Ja, afsluiten", () => {
       const delen = maand.split("-");
-      gegevens.maandsaldi.push({
+      toestand.gegevens.maandsaldi.push({
         rekeningId: huidigeRekeningId,
         jaar: Number(delen[0]),
         maand: Number(delen[1]),
@@ -86,25 +95,25 @@ function sluitMaandAf(): void {
 
 // Businessregel 5: verbinden met de rekening van een partner via de koppelcode.
 function verbindMetRekening(): void {
-  if (aangemeldId === null) {
+  if (toestand.aangemeldId === null) {
     return;
   }
-  const resultaat = zoekRekeningMetCode(gegevens, aangemeldId, leesVeld("koppel-code"));
+  const resultaat = zoekRekeningMetCode(toestand.gegevens, toestand.aangemeldId, leesVeld("koppel-code"));
   if (resultaat.soort === "fout") {
     toonFout("fout-koppelen", resultaat.reden);
     focusOp("koppel-code");
     return;
   }
   toonFout("fout-koppelen", "");
-  gegevens.toegangen.push({ gebruikerId: aangemeldId, rekeningId: resultaat.waarde, rol: "partner", sinds: vandaag() });
-  rekeningId = resultaat.waarde;
-  gekozenMaand = startMaand(gegevens, resultaat.waarde, vandaag());
+  toestand.gegevens.toegangen.push({ gebruikerId: toestand.aangemeldId, rekeningId: resultaat.waarde, rol: "partner", sinds: vandaag() });
+  toestand.rekeningId = resultaat.waarde;
+  toestand.gekozenMaand = startMaand(toestand.gegevens, resultaat.waarde, vandaag());
   vulVeld("koppel-code", "");
   bewaarEnTeken("U bent verbonden. U ziet nu de gedeelde rekening.");
 }
 
 // Koppelt de twee formulieren van dit scherm.
-function koppelRekening(): void {
+export function koppelRekening(): void {
   bijVerzenden("formulier-afsluiten", sluitMaandAf);
   bijVerzenden("formulier-koppelen", verbindMetRekening);
 }

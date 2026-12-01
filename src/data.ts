@@ -2,6 +2,11 @@
 // De testgegevens (dezelfde als database/02_testgegevens.sql), en het laden en
 // bewaren in localStorage. Wat uit localStorage komt, wordt eerst nagekeken (hoofdstuk 10).
 
+import type {
+  Budget, Categorie, Contactbericht, Controle, Gebruiker, Gegevens, Inkomst, Maandsaldo, Rekening, Toegang,
+  Uitgave, VasteKost, Vertrouwenspersoon, Weergave,
+} from "./types";
+
 // De sleutel eindigt op -4: sinds de budgetten en de berichten erbij kwamen, hebben de
 // gegevens een andere vorm. Een oude opslag onder de vorige sleutel wordt niet meer gelezen.
 const OPSLAG_SLEUTEL = "euroka-gegevens-4";
@@ -10,10 +15,10 @@ const SESSIE_SLEUTEL = "euroka-aangemeld";
 
 // In deze demo werkt elk account met hetzelfde testwachtwoord.
 // Er wordt nergens een echt wachtwoord bewaard.
-const TEST_WACHTWOORD = "demo1234";
+export const TEST_WACHTWOORD = "demo1234";
 
 // Geeft een verse kopie van de testgegevens.
-function maakTestgegevens(): Gegevens {
+export function maakTestgegevens(): Gegevens {
   return {
     gebruikers: [
       { id: 1, voornaam: "Maria", naam: "Declercq", email: "maria.declercq@voorbeeld.be", wachtwoordHash: "fictieve-hash-001", weergave: "eenvoudig", tekstgrootte: "extra groot", alarmBedrag: 200, aangemaaktOp: "2026-09-01" },
@@ -146,7 +151,7 @@ function maakTestgegevens(): Gegevens {
 // dan per eigenschap: bestaat ze ("naam" in x), en heeft ze het juiste type (typeof)?
 // De vorm "x is Gebruiker" komt uit les 10.5.
 
-function isGebruiker(x: unknown): x is Gebruiker {
+export function isGebruiker(x: unknown): x is Gebruiker {
   if (typeof x !== "object" || x === null) {
     return false;
   }
@@ -161,7 +166,7 @@ function isGebruiker(x: unknown): x is Gebruiker {
     && "aangemaaktOp" in x && typeof x.aangemaaktOp === "string";
 }
 
-function isRekening(x: unknown): x is Rekening {
+export function isRekening(x: unknown): x is Rekening {
   if (typeof x !== "object" || x === null) {
     return false;
   }
@@ -172,7 +177,7 @@ function isRekening(x: unknown): x is Rekening {
     && "aangemaaktOp" in x && typeof x.aangemaaktOp === "string";
 }
 
-function isToegang(x: unknown): x is Toegang {
+export function isToegang(x: unknown): x is Toegang {
   if (typeof x !== "object" || x === null) {
     return false;
   }
@@ -182,7 +187,7 @@ function isToegang(x: unknown): x is Toegang {
     && "sinds" in x && typeof x.sinds === "string";
 }
 
-function isCategorie(x: unknown): x is Categorie {
+export function isCategorie(x: unknown): x is Categorie {
   if (typeof x !== "object" || x === null) {
     return false;
   }
@@ -191,7 +196,7 @@ function isCategorie(x: unknown): x is Categorie {
     && "soort" in x && (x.soort === "noodzaak" || x.soort === "vrije tijd" || x.soort === "vast");
 }
 
-function isVertrouwenspersoon(x: unknown): x is Vertrouwenspersoon {
+export function isVertrouwenspersoon(x: unknown): x is Vertrouwenspersoon {
   if (typeof x !== "object" || x === null) {
     return false;
   }
@@ -203,7 +208,7 @@ function isVertrouwenspersoon(x: unknown): x is Vertrouwenspersoon {
     && "magMeekijken" in x && typeof x.magMeekijken === "boolean";
 }
 
-function isInkomst(x: unknown): x is Inkomst {
+export function isInkomst(x: unknown): x is Inkomst {
   if (typeof x !== "object" || x === null) {
     return false;
   }
@@ -214,7 +219,7 @@ function isInkomst(x: unknown): x is Inkomst {
     && "datum" in x && typeof x.datum === "string";
 }
 
-function isVasteKost(x: unknown): x is VasteKost {
+export function isVasteKost(x: unknown): x is VasteKost {
   if (typeof x !== "object" || x === null) {
     return false;
   }
@@ -227,7 +232,7 @@ function isVasteKost(x: unknown): x is VasteKost {
     && "actief" in x && typeof x.actief === "boolean";
 }
 
-function isUitgave(x: unknown): x is Uitgave {
+export function isUitgave(x: unknown): x is Uitgave {
   if (typeof x !== "object" || x === null) {
     return false;
   }
@@ -240,7 +245,7 @@ function isUitgave(x: unknown): x is Uitgave {
     && "datum" in x && typeof x.datum === "string";
 }
 
-function isMaandsaldo(x: unknown): x is Maandsaldo {
+export function isMaandsaldo(x: unknown): x is Maandsaldo {
   if (typeof x !== "object" || x === null) {
     return false;
   }
@@ -250,7 +255,7 @@ function isMaandsaldo(x: unknown): x is Maandsaldo {
     && "overschot" in x && typeof x.overschot === "number";
 }
 
-function isBudget(x: unknown): x is Budget {
+export function isBudget(x: unknown): x is Budget {
   if (typeof x !== "object" || x === null) {
     return false;
   }
@@ -260,7 +265,7 @@ function isBudget(x: unknown): x is Budget {
 }
 
 // gebruikerId is een getal, of null bij een bezoeker zonder account.
-function isContactbericht(x: unknown): x is Contactbericht {
+export function isContactbericht(x: unknown): x is Contactbericht {
   if (typeof x !== "object" || x === null) {
     return false;
   }
@@ -276,7 +281,7 @@ function isContactbericht(x: unknown): x is Contactbericht {
 
 // Kijkt na of alles wat we inlazen de juiste vorm heeft: elf lijsten,
 // en elk element van elke lijst doorstaat zijn eigen controle (les 10.6).
-function isGegevens(x: unknown): x is Gegevens {
+export function isGegevens(x: unknown): x is Gegevens {
   if (typeof x !== "object" || x === null) {
     return false;
   }
@@ -303,7 +308,7 @@ interface LaadResultaat {
 
 // Leest de gegevens uit localStorage. Staat er niets, dan beginnen we met de testgegevens.
 // Is de opslag stuk, dan vallen we terug op de testgegevens en melden we dat.
-function laadGegevens(): LaadResultaat {
+export function laadGegevens(): LaadResultaat {
   try {
     const tekst = localStorage.getItem(OPSLAG_SLEUTEL);
     if (tekst === null) {
@@ -320,7 +325,7 @@ function laadGegevens(): LaadResultaat {
 }
 
 // Bewaart alle gegevens als JSON in localStorage.
-function bewaarGegevens(gegevens: Gegevens): Controle {
+export function bewaarGegevens(gegevens: Gegevens): Controle {
   try {
     localStorage.setItem(OPSLAG_SLEUTEL, JSON.stringify(gegevens));
     return { soort: "ok" };
@@ -330,7 +335,7 @@ function bewaarGegevens(gegevens: Gegevens): Controle {
 }
 
 // Onthoudt wie aangemeld is (alleen het nummer van het account).
-function bewaarSessie(gebruikerId: number | null): void {
+export function bewaarSessie(gebruikerId: number | null): void {
   try {
     if (gebruikerId === null) {
       localStorage.removeItem(SESSIE_SLEUTEL);
@@ -343,7 +348,7 @@ function bewaarSessie(gebruikerId: number | null): void {
 }
 
 // Leest wie aangemeld was. Geeft null als er niemand aangemeld was.
-function laadSessie(): number | null {
+export function laadSessie(): number | null {
   try {
     const tekst = localStorage.getItem(SESSIE_SLEUTEL);
     if (tekst === null) {
@@ -357,7 +362,7 @@ function laadSessie(): number | null {
 }
 
 // Onthoudt de gekozen weergave van dit toestel, voor wie nog niet aangemeld is.
-function bewaarWeergave(weergave: Weergave): void {
+export function bewaarWeergave(weergave: Weergave): void {
   try {
     localStorage.setItem(WEERGAVE_SLEUTEL, weergave);
   } catch (e) {
@@ -366,7 +371,7 @@ function bewaarWeergave(weergave: Weergave): void {
 }
 
 // Leest de weergave van dit toestel. Zonder keuze is dat de standaardweergave.
-function laadWeergave(): Weergave {
+export function laadWeergave(): Weergave {
   try {
     return localStorage.getItem(WEERGAVE_SLEUTEL) === "eenvoudig" ? "eenvoudig" : "standaard";
   } catch (e) {

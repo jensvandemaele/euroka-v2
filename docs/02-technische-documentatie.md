@@ -7,13 +7,14 @@ Duo 3 (Jens en Afaf), Syntra West, Full Stack Development. Alle gegevens zijn fi
 | Technologie | Versie | Waarvoor | Waarom deze keuze |
 |---|---|---|---|
 | HTML | 5 | Eén pagina met een sectie per scherm | Geen router of framework nodig; een scherm tonen is de klasse `hidden` weghalen |
-| Tailwind CSS | 4 (CLI) | Stijl en responsiviteit | Kleuren en lettertypes staan één keer in `@theme`; breekpunten staan bij het element zelf |
+| Vite | 8 | Bundelt de CSS en de JavaScript | Eis van de docent. Alleen als bundelaar: geen plugins behalve Tailwind, geen omgevingsvariabelen |
+| Tailwind CSS | 4 (plugin van Vite) | Stijl en responsiviteit | Kleuren en lettertypes staan één keer in `@theme`; breekpunten staan bij het element zelf |
 | TypeScript | 5.6 of hoger, `strict` | Alle logica | Types volgen de tabellen van de database; fouten komen aan het licht bij het bouwen |
 | `localStorage` | browser | Gegevens bewaren | Een backend is niet vereist; de gegevens blijven na herladen bewaard |
 | PostgreSQL | getest op 16 | De relationele database | De database van de cursus; de scripts zijn getest met `psql` |
 | GitHub Pages | | Publieke URL | Gratis voor statische bestanden |
 
-Bewust niet gebruikt: een framework, een bundler, `import` en `export`, `async` en `await`, een bibliotheek voor grafieken. Het cirkeldiagram is een ronde `div` met een `conic-gradient`.
+Bewust niet gebruikt: een framework, `async` en `await`, een bibliotheek voor grafieken. `import` en `export` zijn er alleen omdat Vite modules nodig heeft. Het cirkeldiagram is een ronde `div` met een `conic-gradient`.
 
 ## 2. Frontendarchitectuur
 
@@ -30,19 +31,21 @@ Bewust niet gebruikt: een framework, een bundler, `import` en `export`, `async` 
 
 Elk schermbestand heeft dezelfde opbouw: een functie `teken…` die het scherm opbouwt uit de gegevens, een functie `verwerk…Formulier` die leest, controleert en bewaart, en een functie `koppel…` die de formulieren en knoppen van dat scherm aan hun functie hangt.
 
-### Geen modules: één globale ruimte
+### Modules, gebundeld door Vite
 
-De bestanden zijn gewone scripts. `index.html` laadt ze met `<script src="…">` in deze volgorde:
+`index.html` laadt één script: `<script type="module" src="./src/start.ts">`. Elk bestand zegt met `export` wat het deelt en met `import` wat het gebruikt:
 
 ```
-data.js → logica.js → ui.js → scherm-….js (acht bestanden) → start.js
+start.ts → de acht schermbestanden → ui.ts → logica.ts en data.ts → types.ts
 ```
 
-Een functie uit het ene bestand is in elk ander bestand bekend. De volgorde telt alleen voor code die meteen bij het laden loopt: `ui.js` leest de gegevens met `laadGegevens()` uit `data.js`, en de laatste regel van `start.js` roept `startApp()` aan, als alle schermen geladen zijn.
+Bij `npm run bouw` volgt Vite die imports en schrijft het één JavaScript-bestand en één CSS-bestand naar `dist/assets`. De namen krijgen een code (bijvoorbeeld `index-D2aLIT7a.js`), zodat een browser na een nieuwe versie nooit een oud bestand uit zijn geheugen gebruikt.
+
+`ui.ts` en `start.ts` importeren elkaar (`ui.ts` roept `tekenAlles` aan, `start.ts` gebruikt de hulpfuncties). Dat werkt omdat die functies pas aangeroepen worden nadat alle bestanden geladen zijn; alleen de laatste regel van `start.ts`, `startApp()`, loopt meteen.
 
 ### De toestand
 
-Zes variabelen in `ui.ts` beschrijven waar de app staat: `gegevens` (alle lijsten), `aangemeldId`, `rekeningId`, `gekozenMaand`, `weergave` en `dialoogActie`. Na elke wijziging roept een scherm `bewaarEnTeken()` aan: die bewaart de gegevens, tekent alle schermen opnieuw en toont een bevestiging of een fout.
+Eén object `toestand` in `ui.ts` beschrijft waar de app staat, met zes eigenschappen: `gegevens` (alle lijsten), `aangemeldId`, `rekeningId`, `gekozenMaand`, `weergave` en `dialoogActie`. Het is een object omdat een ander bestand een geïmporteerde variabele niet opnieuw mag toewijzen, maar een eigenschap van een geïmporteerd object wel. Na elke wijziging roept een scherm `bewaarEnTeken()` aan: die bewaart de gegevens, tekent alle schermen opnieuw en toont een bevestiging of een fout.
 
 ### Een uitgave bewaren: drie controles na elkaar
 
@@ -88,18 +91,13 @@ Keuzes die we kunnen verantwoorden:
 
 ## 4. Installatie
 
-Nodig: een browser. Om te bouwen ook Node.js 20 of hoger.
+Nodig: Node.js 20 of hoger en een browser.
 
-1. Open de map in VS Code.
-2. Open `index.html` in een browser (dubbelklik, of met de extensie Live Server). De map `dist` is al gebouwd.
-3. Na een wijziging in `src`:
+1. Open de map in VS Code en open een terminal.
+2. Voer `npm install` uit (één keer).
+3. Voer `npm run dev` uit en open het adres uit de terminal, meestal `http://localhost:5173`.
 
-   ```
-   npm install
-   npm run bouw
-   ```
-
-   `npm run bouw` voert eerst `tsc` uit en daarna de Tailwind CLI. Tijdens het werken kunnen `npm run kijk:ts` en `npm run kijk:css` in twee terminals blijven lopen.
+`npm run bouw` kijkt de code na met TypeScript en bundelt alles in de map `dist`; `npm run voorbeeld` toont die gebouwde versie. `index.html` openen met een dubbelklik werkt niet: modules laden alleen via een server.
 
 Aanmelden in de demo: `maria.declercq@voorbeeld.be`, `roger.vanhoutte@voorbeeld.be`, `godelieve.maes@voorbeeld.be` of `andre.lambrecht@voorbeeld.be`, telkens met het testwachtwoord `demo1234`.
 
@@ -120,11 +118,11 @@ In TablePlus: maak de database `euroka`, open elk bestand in een query-tab en ki
 
 ## 6. Publicatie
 
-1. Bouw het project (`npm run bouw`) en zet alles in de GitHub-repository, ook de mappen `dist`, `img` en `fonts`. De map `node_modules` gaat niet mee (`.gitignore`).
-2. Ga in de repository naar **Settings > Pages**, kies de branch `main` en de map `/ (root)`.
-3. Na een minuut staat de app op `https://<gebruikersnaam>.github.io/<repository>/`.
+1. Kies in de repository onder **Settings > Pages** bij **Source** de optie **GitHub Actions** (één keer).
+2. Push naar `main`. De workflow `.github/workflows/publiceer.yml` installeert de pakketten, voert `npm run bouw` uit en zet de map `dist` online.
+3. De app staat daarna op `https://<gebruikersnaam>.github.io/<repository>/`.
 
-De app gebruikt alleen relatieve paden (`dist/…`, `img/…`, `../fonts/…`), dus ze werkt ook in een submap.
+`vite.config.js` zet `base` op `"./"`: alle paden in de gebouwde bestanden zijn relatief, dus de app werkt ook in een submap.
 
 > **Nog te doen.** Zet hier de publieke URL zodra de app online staat, en test de online versie (zie het testrapport).
 
@@ -136,7 +134,8 @@ De app gebruikt alleen relatieve paden (`dist/…`, `img/…`, `../fonts/…`), 
 | GitHub Pages | Publieke URL | € 0 | Alleen vanuit een publieke repository; alleen statische bestanden |
 | PostgreSQL | Lokale database | € 0 | |
 | TablePlus | Database bekijken | € 0 | Gratis versie: twee tabs |
-| Tailwind CSS, TypeScript, Node.js | Bouwen | € 0 | Open source |
+| Tailwind CSS, TypeScript, Vite, Node.js | Bouwen | € 0 | Open source |
+| GitHub Actions | De app bouwen en online zetten | € 0 | Gratis voor publieke repositories |
 | Lettertypes | Anton en Atkinson Hyperlegible | € 0 | Open licentie (OFL); lokaal, met licentietekst in `fonts/` |
 
 Totaal: € 0. Er zijn geen verborgen of toekomstige kosten zolang de app een frontend zonder backend blijft.
@@ -155,6 +154,7 @@ Totaal: € 0. Er zijn geen verborgen of toekomstige kosten zolang de app een fr
 | Twee versies van de app (Euroka en Maandbalans) | Naast de opdracht gelegd. Maandbalans gebruikte leerstof buiten de grenzen (`async`, modules, Supabase, Row Level Security). Euroka werd de basis; de sterke punten van Maandbalans zijn overgenomen binnen de grenzen: budgetten, contactscherm, verwachte resultaten bij de query's, lokale lettertypes, maandknoppen, het dossier |
 | Constructies die niet in de lessen stonden (`continue`, `Math.round`, `concat`, `WITH` vóór `INSERT`, …) | Herschreven met leerstof uit de lessen; de lijst staat in de README onder "Controle tegen de leerstof" |
 | Decimale getallen geven afrondingsfouten (0,1 + 0,2 is niet exact 0,3) | Budgetten vergelijken we in centen, als gehele getallen (`bepaalToestand`, `bedragBovenBudget`) |
+| De docent vroeg Vite, en Vite bundelt alleen modules | De gewone scripts zijn omgezet naar modules met `import` en `export`; de gedeelde variabelen kwamen in het object `toestand`. De rest van de code bleef binnen de leerstof |
 | `ui.ts` was één bestand van meer dan 1100 regels | Opgesplitst: wat gedeeld is in `ui.ts`, één bestand per scherm, en `start.ts` |
 | De keuzelijst met maanden toonde alleen maanden met gegevens | Vervangen door een maandkiezer (`<input type="month">`): elke maand tot en met vandaag is te kiezen. `leesMaand` vangt een leeg veld, onzin en een maand in de toekomst op |
 | In een nieuwe maand begon het overzicht leeg | Het overzicht opent met de nieuwste maand waarin iets ingevoerd is (`startMaand`); met de knoppen ga je naar een andere maand |

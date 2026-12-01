@@ -1,10 +1,19 @@
 // scherm-instellingen.ts
 // Scherm 7: de vertrouwenspersoon, de voorkeuren en de testgegevens terugzetten.
 
+import type { Controle, Gebruiker, Vertrouwenspersoon } from "./types";
+import { bewaarGegevens, maakTestgegevens } from "./data";
+import { controleerTekst, leesBedrag, volgendId } from "./logica";
+import {
+  bewaarEnTeken, bijKlik, bijVerzenden, element, focusOp, huidigeGebruiker, leesVeld, maak, maakRij,
+  openDialoog, pasTekstgrootteToe, toestand, toon, toonFout, toonMelding, vulVeld,
+} from "./ui";
+import { meldAf } from "./scherm-aanmelden";
+
 // Bij wijzigen onthouden we welke rij in het formulier staat. null betekent: een nieuwe rij.
 let bewerkVertrouwenId: number | null = null;
 
-function leegVertrouwenFormulier(): void {
+export function leegVertrouwenFormulier(): void {
   bewerkVertrouwenId = null;
   vulVeld("vertrouwen-naam", "");
   vulVeld("vertrouwen-relatie", "");
@@ -16,7 +25,7 @@ function leegVertrouwenFormulier(): void {
   toonFout("fout-vertrouwen", "");
 }
 
-function tekenInstellingen(): void {
+export function tekenInstellingen(): void {
   const gebruiker = huidigeGebruiker();
   if (gebruiker === undefined) {
     return;
@@ -26,7 +35,7 @@ function tekenInstellingen(): void {
 
   const lijst = element("lijst-vertrouwen");
   lijst.replaceChildren();
-  const personen = gegevens.vertrouwenspersonen.filter((v) => v.gebruikerId === gebruiker.id);
+  const personen = toestand.gegevens.vertrouwenspersonen.filter((v) => v.gebruikerId === gebruiker.id);
   if (personen.length === 0) {
     lijst.append(maak("p", "font-bold text-amber", "U heeft nog geen vertrouwenspersoon. Voeg er een toe, zodat u bij een groot bedrag iemand kan bellen."));
   }
@@ -47,7 +56,7 @@ function tekenInstellingen(): void {
       () => openDialoog("Vertrouwenspersoon verwijderen?",
         `Wilt u ${persoon.naam} verwijderen als vertrouwenspersoon? Dit kan u niet ongedaan maken.`,
         "", "Ja, verwijderen", () => {
-          gegevens.vertrouwenspersonen = gegevens.vertrouwenspersonen.filter((v) => v.id !== persoon.id);
+          toestand.gegevens.vertrouwenspersonen = toestand.gegevens.vertrouwenspersonen.filter((v) => v.id !== persoon.id);
           leegVertrouwenFormulier();
           bewaarEnTeken("De vertrouwenspersoon is verwijderd.");
         })));
@@ -55,7 +64,7 @@ function tekenInstellingen(): void {
 }
 
 function verwerkVertrouwenFormulier(): void {
-  if (aangemeldId === null) {
+  if (toestand.aangemeldId === null) {
     return;
   }
   const naam = leesVeld("vertrouwen-naam");
@@ -76,8 +85,8 @@ function verwerkVertrouwenFormulier(): void {
   }
 
   const persoon: Vertrouwenspersoon = {
-    id: bewerkVertrouwenId ?? volgendId(gegevens.vertrouwenspersonen.map((v) => v.id)),
-    gebruikerId: aangemeldId,
+    id: bewerkVertrouwenId ?? volgendId(toestand.gegevens.vertrouwenspersonen.map((v) => v.id)),
+    gebruikerId: toestand.aangemeldId,
     naam: naam,
     relatie: relatie,
     telefoon: telefoon,
@@ -85,9 +94,9 @@ function verwerkVertrouwenFormulier(): void {
   };
   const wasWijziging = bewerkVertrouwenId !== null;
   if (wasWijziging) {
-    gegevens.vertrouwenspersonen = gegevens.vertrouwenspersonen.map((v) => (v.id === persoon.id ? persoon : v));
+    toestand.gegevens.vertrouwenspersonen = toestand.gegevens.vertrouwenspersonen.map((v) => (v.id === persoon.id ? persoon : v));
   } else {
-    gegevens.vertrouwenspersonen.push(persoon);
+    toestand.gegevens.vertrouwenspersonen.push(persoon);
   }
   leegVertrouwenFormulier();
   bewaarEnTeken(wasWijziging ? "Uw wijziging is bewaard." : "Uw vertrouwenspersoon is bewaard.");
@@ -112,7 +121,7 @@ function bewaarVoorkeuren(): void {
   toonFout("fout-instellingen", "");
   // We maken een kopie van de gebruiker met de nieuwe voorkeuren (les 3.7).
   const aangepast: Gebruiker = { ...gebruiker, tekstgrootte: grootte, alarmBedrag: alarm.waarde };
-  gegevens.gebruikers = gegevens.gebruikers.map((g) => (g.id === aangepast.id ? aangepast : g));
+  toestand.gegevens.gebruikers = toestand.gegevens.gebruikers.map((g) => (g.id === aangepast.id ? aangepast : g));
   pasTekstgrootteToe(grootte);
   bewaarEnTeken("Uw voorkeuren zijn bewaard.");
 }
@@ -121,8 +130,8 @@ function zetTestgegevensTerug(): void {
   openDialoog("Testgegevens terugzetten?",
     "Alles wat u zelf toevoegde of wijzigde, verdwijnt. U wordt afgemeld.",
     "", "Ja, terugzetten", () => {
-      gegevens = maakTestgegevens();
-      const resultaat = bewaarGegevens(gegevens);
+      toestand.gegevens = maakTestgegevens();
+      const resultaat = bewaarGegevens(toestand.gegevens);
       meldAf();
       if (resultaat.soort === "ok") {
         toonMelding("De testgegevens zijn teruggezet.", "goed");
@@ -133,7 +142,7 @@ function zetTestgegevensTerug(): void {
 }
 
 // Koppelt de formulieren en knoppen van dit scherm.
-function koppelInstellingen(): void {
+export function koppelInstellingen(): void {
   bijVerzenden("formulier-vertrouwen", verwerkVertrouwenFormulier);
   bijVerzenden("formulier-instellingen", bewaarVoorkeuren);
   bijKlik("vertrouwen-annuleer", leegVertrouwenFormulier);

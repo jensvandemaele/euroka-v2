@@ -1,10 +1,19 @@
 // scherm-inkomsten.ts
 // Scherm 3: inkomsten toevoegen, bekijken, wijzigen en verwijderen.
 
+import type { Inkomst } from "./types";
+import {
+  controleerDatum, controleerTekst, formatteerBedrag, formatteerDatum, leesBedrag, vandaag, volgendId,
+} from "./logica";
+import {
+  bewaarEnTeken, bijKlik, bijVerzenden, element, focusOp, leesVeld, maak, maakRij, openDialoog, toestand,
+  toon, toonFout, vulVeld,
+} from "./ui";
+
 // Bij wijzigen onthouden we welke rij in het formulier staat. null betekent: een nieuwe rij.
 let bewerkInkomstId: number | null = null;
 
-function leegInkomstFormulier(): void {
+export function leegInkomstFormulier(): void {
   bewerkInkomstId = null;
   vulVeld("inkomst-omschrijving", "");
   vulVeld("inkomst-bedrag", "");
@@ -15,11 +24,11 @@ function leegInkomstFormulier(): void {
   toonFout("fout-inkomst", "");
 }
 
-function tekenInkomsten(): void {
+export function tekenInkomsten(): void {
   const lijst = element("lijst-inkomsten");
   lijst.replaceChildren();
-  const inkomsten = gegevens.inkomsten
-    .filter((i) => i.rekeningId === rekeningId)
+  const inkomsten = toestand.gegevens.inkomsten
+    .filter((i) => i.rekeningId === toestand.rekeningId)
     .sort((a, b) => b.datum.localeCompare(a.datum));
   if (inkomsten.length === 0) {
     lijst.append(maak("p", "text-zacht", "U voerde nog geen inkomsten in."));
@@ -39,7 +48,7 @@ function tekenInkomsten(): void {
       () => openDialoog("Inkomst verwijderen?",
         `Wilt u "${inkomst.omschrijving}" van ${formatteerBedrag(inkomst.bedrag)} verwijderen? Dit kan u niet ongedaan maken.`,
         "", "Ja, verwijderen", () => {
-          gegevens.inkomsten = gegevens.inkomsten.filter((i) => i.id !== inkomst.id);
+          toestand.gegevens.inkomsten = toestand.gegevens.inkomsten.filter((i) => i.id !== inkomst.id);
           leegInkomstFormulier();
           bewaarEnTeken("Uw inkomst is verwijderd.");
         })));
@@ -47,7 +56,7 @@ function tekenInkomsten(): void {
 }
 
 function verwerkInkomstFormulier(): void {
-  if (rekeningId === null) {
+  if (toestand.rekeningId === null) {
     return;
   }
   const omschrijving = leesVeld("inkomst-omschrijving");
@@ -73,21 +82,21 @@ function verwerkInkomstFormulier(): void {
   }
 
   const inkomst: Inkomst = {
-    id: bewerkInkomstId ?? volgendId(gegevens.inkomsten.map((i) => i.id)),
-    rekeningId: rekeningId,
+    id: bewerkInkomstId ?? volgendId(toestand.gegevens.inkomsten.map((i) => i.id)),
+    rekeningId: toestand.rekeningId,
     omschrijving: omschrijving,
     bedrag: bedrag.waarde,
     datum: datum,
   };
   const wasWijziging = bewerkInkomstId !== null;
-  gegevens.inkomsten = gegevens.inkomsten.filter((i) => i.id !== inkomst.id);
-  gegevens.inkomsten.push(inkomst);
+  toestand.gegevens.inkomsten = toestand.gegevens.inkomsten.filter((i) => i.id !== inkomst.id);
+  toestand.gegevens.inkomsten.push(inkomst);
   leegInkomstFormulier();
   bewaarEnTeken(wasWijziging ? "Uw wijziging is bewaard." : "Uw inkomst is bewaard.");
 }
 
 // Koppelt het formulier en de knop van dit scherm.
-function koppelInkomsten(): void {
+export function koppelInkomsten(): void {
   bijVerzenden("formulier-inkomst", verwerkInkomstFormulier);
   bijKlik("inkomst-annuleer", leegInkomstFormulier);
 }

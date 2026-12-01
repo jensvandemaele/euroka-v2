@@ -2,16 +2,16 @@
 // Eén type per tabel van de database "euroka" (zie database/01_structuur.sql).
 // De namen zijn dezelfde als in SQL, maar in camelCase.
 
-type Tekstgrootte = "normaal" | "groot" | "extra groot";
-type Weergave = "standaard" | "eenvoudig";
+export type Tekstgrootte = "normaal" | "groot" | "extra groot";
+export type Weergave = "standaard" | "eenvoudig";
 // "vast" is een soort vaste kost (huur, water, ...); de twee andere zijn soorten uitgaven.
 type Soort = "noodzaak" | "vrije tijd" | "vast";
 type Frequentie = "maandelijks" | "jaarlijks";
 type Rol = "eigenaar" | "partner";
-type Onderwerp = "vraag" | "probleem" | "account" | "idee";
+export type Onderwerp = "vraag" | "probleem" | "account" | "idee";
 type BerichtStatus = "nieuw" | "beantwoord";
 
-interface Gebruiker {
+export interface Gebruiker {
   id: number;
   voornaam: string;
   naam: string;
@@ -23,7 +23,7 @@ interface Gebruiker {
   aangemaaktOp: string;
 }
 
-interface Rekening {
+export interface Rekening {
   id: number;
   naam: string;
   beginsaldo: number;
@@ -31,20 +31,20 @@ interface Rekening {
   aangemaaktOp: string;
 }
 
-interface Toegang {
+export interface Toegang {
   gebruikerId: number;
   rekeningId: number;
   rol: Rol;
   sinds: string;
 }
 
-interface Categorie {
+export interface Categorie {
   id: number;
   naam: string;
   soort: Soort;
 }
 
-interface Vertrouwenspersoon {
+export interface Vertrouwenspersoon {
   id: number;
   gebruikerId: number;
   naam: string;
@@ -53,7 +53,7 @@ interface Vertrouwenspersoon {
   magMeekijken: boolean;
 }
 
-interface Inkomst {
+export interface Inkomst {
   id: number;
   rekeningId: number;
   omschrijving: string;
@@ -61,7 +61,7 @@ interface Inkomst {
   datum: string;
 }
 
-interface VasteKost {
+export interface VasteKost {
   id: number;
   rekeningId: number;
   categorieId: number;
@@ -71,7 +71,7 @@ interface VasteKost {
   actief: boolean;
 }
 
-interface Uitgave {
+export interface Uitgave {
   id: number;
   rekeningId: number;
   gebruikerId: number;
@@ -81,7 +81,7 @@ interface Uitgave {
   datum: string;
 }
 
-interface Maandsaldo {
+export interface Maandsaldo {
   rekeningId: number;
   jaar: number;
   maand: number;
@@ -89,7 +89,7 @@ interface Maandsaldo {
 }
 
 // Hoeveel er elke maand hoogstens naar één categorie mag gaan.
-interface Budget {
+export interface Budget {
   rekeningId: number;
   categorieId: number;
   bedrag: number;
@@ -97,7 +97,7 @@ interface Budget {
 
 // Een bericht van het scherm "Contact en hulp".
 // gebruikerId is null als een bezoeker zonder account het bericht stuurde.
-interface Contactbericht {
+export interface Contactbericht {
   id: number;
   gebruikerId: number | null;
   naam: string;
@@ -109,7 +109,7 @@ interface Contactbericht {
 }
 
 // Alle gegevens van de app samen: één lijst per tabel.
-interface Gegevens {
+export interface Gegevens {
   gebruikers: Gebruiker[];
   rekeningen: Rekening[];
   toegangen: Toegang[];
@@ -125,17 +125,17 @@ interface Gegevens {
 
 // Een fout als waarde (les 9.8): een Result-type met het etiket soort.
 // Gelukt met een getal, of mislukt met de reden.
-type GetalResultaat =
+export type GetalResultaat =
   | { soort: "ok"; waarde: number }
   | { soort: "fout"; reden: string };
 
 // Een controle zonder waarde: in orde, of niet in orde met de reden.
-type Controle =
+export type Controle =
   | { soort: "ok" }
   | { soort: "fout"; reden: string };
 
 // De vier delen van het cirkeldiagram, plus de inkomsten.
-interface MaandOverzicht {
+export interface MaandOverzicht {
   inkomsten: number;
   vast: number;
   noodzaak: number;
@@ -144,17 +144,17 @@ interface MaandOverzicht {
 }
 
 // Het totaal van de uitgaven in één categorie (voor "Uitgaven per soort").
-interface CategorieTotaal {
+export interface CategorieTotaal {
   naam: string;
   soort: Soort;
   totaal: number;
 }
 
 // De toestand van een budget (businessregel 6).
-type BudgetToestand = "binnen budget" | "bijna op" | "overschreden";
+export type BudgetToestand = "binnen budget" | "bijna op" | "overschreden";
 
 // Eén budget met wat er in de gekozen maand al van gebruikt is.
-interface BudgetOverzicht {
+export interface BudgetOverzicht {
   categorieId: number;
   naam: string;
   budget: number;

@@ -4,24 +4,43 @@
 // Elk scherm heeft een eigen bestand (scherm-….ts); start.ts koppelt alles en start de app.
 // De berekeningen zelf staan in logica.ts, de gegevens in data.ts.
 
+import type { Gebruiker, Gegevens, Tekstgrootte, Weergave } from "./types";
+import { bewaarGegevens, bewaarWeergave, laadGegevens, laadWeergave } from "./data";
+import { leesMaand, maandVan, rekeningenVan, vandaag } from "./logica";
+import { tekenBudgetten } from "./scherm-budgetten";
+import { tekenOverzicht } from "./scherm-overzicht";
+import { tekenAlles } from "./start";
+
 // ---------- De toestand van de app ----------
 
-const gestart = laadGegevens();
-let gegevens: Gegevens = gestart.gegevens;
-let aangemeldId: number | null = null;   // wie is aangemeld?
-let rekeningId: number | null = null;    // welke rekening is gekozen?
-let gekozenMaand: string = maandVan(vandaag());
-let weergave: Weergave = laadWeergave();   // standaard, of de seniorenweergave
+export const gestart = laadGegevens();
 
-// Wat er moet gebeuren als de gebruiker in het bevestigingsscherm op "ja" klikt.
-let dialoogActie: (() => void) | null = null;
+// Alles wat de schermen delen, zit in één object. Een ander bestand kan een geïmporteerde
+// variabele niet opnieuw toewijzen, maar een eigenschap van een geïmporteerd object wel.
+interface Toestand {
+  gegevens: Gegevens;
+  aangemeldId: number | null;        // wie is aangemeld?
+  rekeningId: number | null;         // welke rekening is gekozen?
+  gekozenMaand: string;
+  weergave: Weergave;                // standaard, of de seniorenweergave
+  dialoogActie: (() => void) | null; // wat er gebeurt bij "ja" in het bevestigingsscherm
+}
 
-const SCHERMEN = ["aanmelden", "overzicht", "inkomsten", "uitgaven", "budgetten", "rekening", "instellingen", "contact"];
+export const toestand: Toestand = {
+  gegevens: gestart.gegevens,
+  aangemeldId: null,
+  rekeningId: null,
+  gekozenMaand: maandVan(vandaag()),
+  weergave: laadWeergave(),
+  dialoogActie: null,
+};
+
+export const SCHERMEN = ["aanmelden", "overzicht", "inkomsten", "uitgaven", "budgetten", "rekening", "instellingen", "contact"];
 
 // ---------- Hulpfuncties voor de pagina ----------
 
 // Zoekt een element op zijn id. Bestaat het niet, dan is er een fout in de HTML.
-function element(id: string): HTMLElement {
+export function element(id: string): HTMLElement {
   const gevonden = document.getElementById(id);
   if (gevonden === null) {
     throw new Error(`Het element met id "${id}" ontbreekt in index.html.`);
@@ -30,7 +49,7 @@ function element(id: string): HTMLElement {
 }
 
 // Leest wat de gebruiker in een veld, keuzelijst of tekstvak invulde.
-function leesVeld(id: string): string {
+export function leesVeld(id: string): string {
   const veld = element(id);
   if (veld instanceof HTMLInputElement || veld instanceof HTMLSelectElement || veld instanceof HTMLTextAreaElement) {
     return veld.value.trim();
@@ -39,7 +58,7 @@ function leesVeld(id: string): string {
 }
 
 // Zet een waarde in een veld, keuzelijst of tekstvak.
-function vulVeld(id: string, waarde: string): void {
+export function vulVeld(id: string, waarde: string): void {
   const veld = element(id);
   if (veld instanceof HTMLInputElement || veld instanceof HTMLSelectElement || veld instanceof HTMLTextAreaElement) {
     veld.value = waarde;
@@ -47,7 +66,7 @@ function vulVeld(id: string, waarde: string): void {
 }
 
 // Zet de cursor in een veld, zodat de gebruiker meteen kan verbeteren.
-function focusOp(id: string): void {
+export function focusOp(id: string): void {
   const veld = element(id);
   if (veld instanceof HTMLInputElement || veld instanceof HTMLSelectElement || veld instanceof HTMLTextAreaElement) {
     veld.focus();
@@ -55,12 +74,12 @@ function focusOp(id: string): void {
 }
 
 // Toont of verbergt een element.
-function toon(id: string, zichtbaar: boolean): void {
+export function toon(id: string, zichtbaar: boolean): void {
   element(id).classList.toggle("hidden", !zichtbaar);
 }
 
 // Zet een knop uit (niet aanklikbaar) of weer aan.
-function zetUit(id: string, uit: boolean): void {
+export function zetUit(id: string, uit: boolean): void {
   if (uit) {
     element(id).setAttribute("disabled", "");
   } else {
@@ -69,7 +88,7 @@ function zetUit(id: string, uit: boolean): void {
 }
 
 // Maakt een nieuw element met klassen en tekst. De tekst gaat altijd via textContent.
-function maak(tag: string, klassen: string, tekst: string): HTMLElement {
+export function maak(tag: string, klassen: string, tekst: string): HTMLElement {
   const nieuw = document.createElement(tag);
   nieuw.setAttribute("class", klassen);
   nieuw.textContent = tekst;
@@ -77,7 +96,7 @@ function maak(tag: string, klassen: string, tekst: string): HTMLElement {
 }
 
 // Maakt een knop die bij een klik een functie uitvoert.
-function maakKnop(tekst: string, klassen: string, bijKlik: () => void): HTMLElement {
+export function maakKnop(tekst: string, klassen: string, bijKlik: () => void): HTMLElement {
   const knop = maak("button", klassen, tekst);
   knop.setAttribute("type", "button");
   knop.addEventListener("click", bijKlik);
@@ -85,7 +104,7 @@ function maakKnop(tekst: string, klassen: string, bijKlik: () => void): HTMLElem
 }
 
 // Vult een keuzelijst met opties. Elke optie is een tuple: [waarde, tekst].
-function vulKeuzelijst(id: string, opties: [string, string][], gekozen: string): void {
+export function vulKeuzelijst(id: string, opties: [string, string][], gekozen: string): void {
   const lijst = element(id);
   lijst.replaceChildren();
   for (const [waarde, tekst] of opties) {
@@ -97,13 +116,13 @@ function vulKeuzelijst(id: string, opties: [string, string][], gekozen: string):
 }
 
 // Toont een foutmelding bij een formulier, of verbergt ze met een lege tekst.
-function toonFout(id: string, tekst: string): void {
+export function toonFout(id: string, tekst: string): void {
   element(id).textContent = tekst;
   toon(id, tekst !== "");
 }
 
 // Toont bovenaan een bevestiging (goed) of een probleem (fout).
-function toonMelding(tekst: string, soort: "goed" | "fout"): void {
+export function toonMelding(tekst: string, soort: "goed" | "fout"): void {
   const melding = element("melding");
   melding.textContent = tekst;
   melding.classList.remove("hidden", "border-goed", "text-goed", "border-fout", "text-fout");
@@ -114,12 +133,12 @@ function toonMelding(tekst: string, soort: "goed" | "fout"): void {
   }
 }
 
-function verbergMelding(): void {
+export function verbergMelding(): void {
   element("melding").classList.add("hidden");
 }
 
 // Maakt één rij voor een lijst: tekst links, bedrag en knoppen rechts.
-function maakRij(titel: string, ondertitel: string, bedrag: string, bijWijzig: () => void, bijVerwijder: () => void): HTMLElement {
+export function maakRij(titel: string, ondertitel: string, bedrag: string, bijWijzig: () => void, bijVerwijder: () => void): HTMLElement {
   const rij = maak("div", "rij", "");
   const links = maak("div", "grow", "");
   links.append(maak("p", "font-bold", titel));
@@ -136,7 +155,7 @@ function maakRij(titel: string, ondertitel: string, bedrag: string, bijWijzig: (
 }
 
 // Koppelt een formulier aan een functie. preventDefault houdt de pagina op haar plaats.
-function bijVerzenden(id: string, actie: () => void): void {
+export function bijVerzenden(id: string, actie: () => void): void {
   element(id).addEventListener("submit", (gebeurtenis) => {
     gebeurtenis.preventDefault();
     verbergMelding();
@@ -145,41 +164,41 @@ function bijVerzenden(id: string, actie: () => void): void {
 }
 
 // Koppelt een knop aan een functie.
-function bijKlik(id: string, actie: () => void): void {
+export function bijKlik(id: string, actie: () => void): void {
   element(id).addEventListener("click", actie);
 }
 
 // ---------- Het bevestigingsscherm ----------
 
 // Opent het bevestigingsscherm. Klikt de gebruiker op "ja", dan wordt bijJa uitgevoerd.
-function openDialoog(titel: string, tekst: string, extra: string, jaTekst: string, bijJa: () => void): void {
+export function openDialoog(titel: string, tekst: string, extra: string, jaTekst: string, bijJa: () => void): void {
   element("dialoog-titel").textContent = titel;
   element("dialoog-tekst").textContent = tekst;
   element("dialoog-extra").textContent = extra;
   toon("dialoog-extra", extra !== "");
   element("dialoog-ja").textContent = jaTekst;
-  dialoogActie = bijJa;
+  toestand.dialoogActie = bijJa;
   element("dialoog").classList.remove("hidden");
   element("dialoog").classList.add("flex");
   element("dialoog-nee").focus();
 }
 
-function sluitDialoog(): void {
+export function sluitDialoog(): void {
   element("dialoog").classList.add("hidden");
   element("dialoog").classList.remove("flex");
-  dialoogActie = null;
+  toestand.dialoogActie = null;
 }
 
 // ---------- Wie en welke rekening ----------
 
 // Geeft de aangemelde gebruiker, of undefined als niemand aangemeld is.
-function huidigeGebruiker(): Gebruiker | undefined {
-  return gegevens.gebruikers.find((g) => g.id === aangemeldId);
+export function huidigeGebruiker(): Gebruiker | undefined {
+  return toestand.gegevens.gebruikers.find((g) => g.id === toestand.aangemeldId);
 }
 
 // Bewaart de gegevens en tekent alles opnieuw. Geeft false als bewaren mislukte.
-function bewaarEnTeken(bevestiging: string): boolean {
-  const resultaat = bewaarGegevens(gegevens);
+export function bewaarEnTeken(bevestiging: string): boolean {
+  const resultaat = bewaarGegevens(toestand.gegevens);
   tekenAlles();
   if (resultaat.soort === "fout") {
     toonMelding(resultaat.reden, "fout");
@@ -190,7 +209,7 @@ function bewaarEnTeken(bevestiging: string): boolean {
 }
 
 // Past de tekstgrootte van de hele pagina aan.
-function pasTekstgrootteToe(grootte: Tekstgrootte): void {
+export function pasTekstgrootteToe(grootte: Tekstgrootte): void {
   const pagina = element("pagina");
   pagina.classList.remove("tekst-groot", "tekst-extra");
   switch (grootte) {
@@ -209,23 +228,23 @@ function pasTekstgrootteToe(grootte: Tekstgrootte): void {
 
 // Zet de pagina in de standaardweergave of in de seniorenweergave.
 // De klasse "eenvoudig" op <html> doet het werk: zie src/input.css.
-function pasWeergaveToe(): void {
-  element("pagina").classList.toggle("eenvoudig", weergave === "eenvoudig");
-  element("knop-weergave").textContent = weergave === "eenvoudig" ? "Standaardweergave" : "Seniorenweergave";
+export function pasWeergaveToe(): void {
+  element("pagina").classList.toggle("eenvoudig", toestand.weergave === "eenvoudig");
+  element("knop-weergave").textContent = toestand.weergave === "eenvoudig" ? "Standaardweergave" : "Seniorenweergave";
 }
 
 // Wisselt van weergave. Wie aangemeld is, krijgt de keuze bij zijn account bewaard.
-function wisselWeergave(): void {
-  weergave = weergave === "eenvoudig" ? "standaard" : "eenvoudig";
-  bewaarWeergave(weergave);
+export function wisselWeergave(): void {
+  toestand.weergave = toestand.weergave === "eenvoudig" ? "standaard" : "eenvoudig";
+  bewaarWeergave(toestand.weergave);
   pasWeergaveToe();
   const gebruiker = huidigeGebruiker();
   if (gebruiker === undefined) {
     return;
   }
-  const aangepast: Gebruiker = { ...gebruiker, weergave: weergave };
-  gegevens.gebruikers = gegevens.gebruikers.map((g) => (g.id === aangepast.id ? aangepast : g));
-  bewaarEnTeken(weergave === "eenvoudig"
+  const aangepast: Gebruiker = { ...gebruiker, weergave: toestand.weergave };
+  toestand.gegevens.gebruikers = toestand.gegevens.gebruikers.map((g) => (g.id === aangepast.id ? aangepast : g));
+  bewaarEnTeken(toestand.weergave === "eenvoudig"
     ? "De seniorenweergave staat aan: grote tekst en alleen het belangrijkste."
     : "De standaardweergave staat aan.");
 }
@@ -233,7 +252,7 @@ function wisselWeergave(): void {
 // ---------- Schermen wisselen ----------
 
 // Toont één scherm en verbergt de andere.
-function toonScherm(naam: string): void {
+export function toonScherm(naam: string): void {
   for (const scherm of SCHERMEN) {
     toon(`scherm-${scherm}`, scherm === naam);
     if (scherm !== "aanmelden") {
@@ -249,7 +268,7 @@ function toonScherm(naam: string): void {
 }
 
 // Zet de app in de toestand "aangemeld" of "niet aangemeld".
-function toonAangemeld(isAangemeld: boolean): void {
+export function toonAangemeld(isAangemeld: boolean): void {
   element("kop-aangemeld").classList.toggle("hidden", !isAangemeld);
   element("kop-aangemeld").classList.toggle("flex", isAangemeld);
   element("navigatie").classList.toggle("hidden", !isAangemeld);
@@ -258,28 +277,28 @@ function toonAangemeld(isAangemeld: boolean): void {
 
 // ---------- De kop: rekening kiezen ----------
 
-function tekenKop(): void {
-  if (aangemeldId === null) {
+export function tekenKop(): void {
+  if (toestand.aangemeldId === null) {
     return;
   }
-  const opties: [string, string][] = rekeningenVan(gegevens, aangemeldId)
+  const opties: [string, string][] = rekeningenVan(toestand.gegevens, toestand.aangemeldId)
     .map((r): [string, string] => [String(r.id), r.naam]);
-  vulKeuzelijst("kies-rekening", opties, String(rekeningId));
+  vulKeuzelijst("kies-rekening", opties, String(toestand.rekeningId));
 }
 
 // ---------- Vorige en volgende maand ----------
 
 // De knoppen "Vorige maand" en "Volgende maand" staan op het overzicht en bij de budgetten.
 // Terug kan altijd; vooruit kan tot de maand van vandaag.
-function tekenMaandknoppen(): void {
-  const isNieuwste = gekozenMaand >= maandVan(vandaag());
+export function tekenMaandknoppen(): void {
+  const isNieuwste = toestand.gekozenMaand >= maandVan(vandaag());
   zetUit("overzicht-volgende", isNieuwste);
   zetUit("budget-volgende", isNieuwste);
 }
 
 // Kiest een andere maand en tekent de twee schermen die van de maand afhangen.
-function kiesMaand(maand: string): void {
-  gekozenMaand = leesMaand(maand, vandaag());
+export function kiesMaand(maand: string): void {
+  toestand.gekozenMaand = leesMaand(maand, vandaag());
   verbergMelding();
   tekenOverzicht();
   tekenBudgetten();

@@ -1,14 +1,31 @@
 // start.ts
-// Het laatste script: tekent alle schermen, koppelt alle klikken en start de app.
-// Dit bestand moet na ui.js en na alle scherm-….js geladen worden (zie index.html).
+// Het beginpunt van de app: index.html laadt alleen dit bestand, en dit bestand importeert
+// de schermen. Het tekent alle schermen, koppelt alle klikken en start de app.
+
+import { laadSessie } from "./data";
+import { startMaand, vandaag } from "./logica";
+import {
+  bijKlik, element, gestart, leesVeld, pasWeergaveToe, SCHERMEN, sluitDialoog, tekenKop, toestand,
+  toonAangemeld, toonMelding, toonScherm, verbergMelding, wisselWeergave,
+} from "./ui";
+import { koppelAanmelden, startSessie } from "./scherm-aanmelden";
+import { koppelBudgetten, leegBudgetFormulier, tekenBudgetten } from "./scherm-budgetten";
+import { koppelContact, leegContactFormulier, tekenContact } from "./scherm-contact";
+import { koppelInkomsten, leegInkomstFormulier, tekenInkomsten } from "./scherm-inkomsten";
+import { koppelInstellingen, leegVertrouwenFormulier, tekenInstellingen } from "./scherm-instellingen";
+import { koppelOverzicht, tekenOverzicht } from "./scherm-overzicht";
+import { koppelRekening, tekenRekening } from "./scherm-rekening";
+import {
+  koppelUitgaven, leegUitgaveFormulier, leegVastFormulier, tekenUitgaven, tekenVasteKosten,
+} from "./scherm-uitgaven";
 
 // ---------- Alles tekenen ----------
 
 // Tekent alle schermen opnieuw met de gegevens van nu.
 // Het contactscherm werkt ook zonder aanmelden; de andere schermen niet.
-function tekenAlles(): void {
+export function tekenAlles(): void {
   tekenContact();
-  if (aangemeldId === null || rekeningId === null) {
+  if (toestand.aangemeldId === null || toestand.rekeningId === null) {
     return;
   }
   tekenKop();
@@ -49,7 +66,7 @@ function koppelAlles(): void {
   // Het bevestigingsscherm: eerst sluiten, dan de actie uitvoeren.
   // De actie mag zelf een nieuw bevestigingsscherm openen.
   bijKlik("dialoog-ja", () => {
-    const actie = dialoogActie;
+    const actie = toestand.dialoogActie;
     sluitDialoog();
     if (actie !== null) {
       actie();
@@ -60,8 +77,8 @@ function koppelAlles(): void {
   // Een andere rekening kiezen in de kop.
   element("kies-rekening").addEventListener("input", () => {
     const gekozen = Number(leesVeld("kies-rekening"));
-    rekeningId = gekozen;
-    gekozenMaand = startMaand(gegevens, gekozen, vandaag());
+    toestand.rekeningId = gekozen;
+    toestand.gekozenMaand = startMaand(toestand.gegevens, gekozen, vandaag());
     leegUitgaveFormulier();
     leegInkomstFormulier();
     leegVastFormulier();
@@ -84,7 +101,7 @@ function startApp(): void {
 
   // Was er nog iemand aangemeld, dan gaan we meteen naar het overzicht.
   const vorigeId = laadSessie();
-  const gebruiker = gegevens.gebruikers.find((g) => g.id === vorigeId);
+  const gebruiker = toestand.gegevens.gebruikers.find((g) => g.id === vorigeId);
   if (gebruiker !== undefined) {
     startSessie(gebruiker);
   } else {

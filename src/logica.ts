@@ -2,6 +2,11 @@
 // Berekeningen, validatie en de businessregels. Dit bestand raakt de pagina (DOM) niet aan:
 // elke functie krijgt gegevens binnen en geeft een antwoord terug.
 
+import type {
+  BudgetOverzicht, BudgetToestand, CategorieTotaal, Controle, Gebruiker, Gegevens, GetalResultaat,
+  MaandOverzicht, Rekening, Uitgave, VasteKost,
+} from "./types";
+
 const MAANDNAMEN = ["januari", "februari", "maart", "april", "mei", "juni", "juli",
   "augustus", "september", "oktober", "november", "december"];
 
@@ -9,17 +14,17 @@ const MAANDNAMEN = ["januari", "februari", "maart", "april", "mei", "juni", "jul
 
 // Rondt een getal af op een geheel getal. Math.floor (les 1.9) kapt af naar beneden;
 // met een half erbij wordt dat gewoon afronden.
-function rondGeheel(getal: number): number {
+export function rondGeheel(getal: number): number {
   return Math.floor(getal + 0.5);
 }
 
 // Rondt een bedrag af op twee cijfers na de komma.
-function rondAf(bedrag: number): number {
+export function rondAf(bedrag: number): number {
   return rondGeheel(bedrag * 100) / 100;
 }
 
 // Maakt van 1234.5 de tekst "€ 1.234,50", zoals we in België schrijven.
-function formatteerBedrag(bedrag: number): string {
+export function formatteerBedrag(bedrag: number): string {
   const teken = bedrag < 0 ? "-" : "";
   const delen = rondAf(bedrag < 0 ? -bedrag : bedrag).toFixed(2).split(".");
   const cijfers = delen[0];
@@ -35,7 +40,7 @@ function formatteerBedrag(bedrag: number): string {
 }
 
 // Maakt van "2026-11-27" de tekst "27 november 2026".
-function formatteerDatum(datum: string): string {
+export function formatteerDatum(datum: string): string {
   const delen = datum.split("-");
   if (delen.length !== 3) {
     return datum;
@@ -44,7 +49,7 @@ function formatteerDatum(datum: string): string {
 }
 
 // Maakt van "2026-11" de tekst "november 2026".
-function formatteerMaand(maand: string): string {
+export function formatteerMaand(maand: string): string {
   const delen = maand.split("-");
   if (delen.length !== 2) {
     return maand;
@@ -53,23 +58,23 @@ function formatteerMaand(maand: string): string {
 }
 
 // Zet een getal om naar twee tekens: 3 wordt "03".
-function tweeCijfers(getal: number): string {
+export function tweeCijfers(getal: number): string {
   return getal < 10 ? `0${getal}` : String(getal);
 }
 
 // Geeft de datum van vandaag als "2026-11-30".
-function vandaag(): string {
+export function vandaag(): string {
   const nu = new Date();
   return `${nu.getFullYear()}-${tweeCijfers(nu.getMonth() + 1)}-${tweeCijfers(nu.getDate())}`;
 }
 
 // Geeft de maand van een datum: "2026-11-27" wordt "2026-11".
-function maandVan(datum: string): string {
+export function maandVan(datum: string): string {
   return datum.slice(0, 7);
 }
 
 // Geeft de maand vóór een maand: "2026-01" wordt "2025-12".
-function vorigeMaand(maand: string): string {
+export function vorigeMaand(maand: string): string {
   const delen = maand.split("-");
   const jaar = Number(delen[0]);
   const nummer = Number(delen[1]);
@@ -80,7 +85,7 @@ function vorigeMaand(maand: string): string {
 }
 
 // Geeft de maand na een maand: "2026-12" wordt "2027-01".
-function volgendeMaand(maand: string): string {
+export function volgendeMaand(maand: string): string {
   const delen = maand.split("-");
   const jaar = Number(delen[0]);
   const nummer = Number(delen[1]);
@@ -91,7 +96,7 @@ function volgendeMaand(maand: string): string {
 }
 
 // Geeft het volgende vrije nummer voor een nieuwe rij (zoals IDENTITY in de database).
-function volgendId(ids: number[]): number {
+export function volgendId(ids: number[]): number {
   let hoogste = 0;
   for (const id of ids) {
     if (id > hoogste) {
@@ -102,14 +107,14 @@ function volgendId(ids: number[]): number {
 }
 
 // Maakt een koppelcode voor een nieuwe rekening, bijvoorbeeld "REK-1548".
-function maakKoppelcode(rekeningId: number): string {
+export function maakKoppelcode(rekeningId: number): string {
   return `REK-${1000 + rekeningId * 137}`;
 }
 
 // ---------- Validatie ----------
 
 // Leest een bedrag dat de gebruiker intikte. Een komma mag: "12,50" wordt 12.5.
-function leesBedrag(tekst: string): GetalResultaat {
+export function leesBedrag(tekst: string): GetalResultaat {
   const schoon = tekst.trim().replaceAll(",", ".");
   if (schoon === "") {
     return { soort: "fout", reden: "Vul een bedrag in, bijvoorbeeld 12,50." };
@@ -129,7 +134,7 @@ function leesBedrag(tekst: string): GetalResultaat {
 }
 
 // Een tekstveld mag niet leeg zijn. foutTekst zegt wat de gebruiker moet invullen.
-function controleerTekst(tekst: string, foutTekst: string): Controle {
+export function controleerTekst(tekst: string, foutTekst: string): Controle {
   if (tekst.trim() === "") {
     return { soort: "fout", reden: foutTekst };
   }
@@ -137,7 +142,7 @@ function controleerTekst(tekst: string, foutTekst: string): Controle {
 }
 
 // Een datum moet ingevuld zijn en mag niet in de toekomst liggen.
-function controleerDatum(datum: string, datumVandaag: string): Controle {
+export function controleerDatum(datum: string, datumVandaag: string): Controle {
   if (datum === "") {
     return { soort: "fout", reden: "Kies een datum." };
   }
@@ -148,7 +153,7 @@ function controleerDatum(datum: string, datumVandaag: string): Controle {
 }
 
 // Een e-mailadres heeft een @, met tekst ervoor en een punt erna.
-function controleerEmailVorm(email: string): Controle {
+export function controleerEmailVorm(email: string): Controle {
   const delen = email.trim().toLowerCase().split("@");
   if (delen.length !== 2 || delen[0] === "" || !delen[1].includes(".")) {
     return { soort: "fout", reden: "Vul een e-mailadres in, bijvoorbeeld naam@voorbeeld.be." };
@@ -157,7 +162,7 @@ function controleerEmailVorm(email: string): Controle {
 }
 
 // Voor een nieuw account: het e-mailadres heeft de juiste vorm en is nog niet in gebruik.
-function controleerEmail(email: string, gebruikers: Gebruiker[]): Controle {
+export function controleerEmail(email: string, gebruikers: Gebruiker[]): Controle {
   const schoon = email.trim().toLowerCase();
   const vorm = controleerEmailVorm(schoon);
   if (vorm.soort === "fout") {
@@ -173,7 +178,7 @@ function controleerEmail(email: string, gebruikers: Gebruiker[]): Controle {
 const MIN_BERICHT = 10;
 const MAX_BERICHT = 2000;
 
-function controleerBericht(tekst: string): Controle {
+export function controleerBericht(tekst: string): Controle {
   const lengte = tekst.trim().length;
   if (lengte < MIN_BERICHT) {
     return { soort: "fout", reden: `Schrijf uw bericht in minstens ${MIN_BERICHT} tekens. Vertel wat u wilde doen en wat er gebeurde.` };
@@ -187,7 +192,7 @@ function controleerBericht(tekst: string): Controle {
 // ---------- Businessregel 1: de jaarlijkse kost ----------
 
 // Een jaarlijkse kost telt elke maand voor een twaalfde mee.
-function bedragPerMaand(kost: VasteKost): number {
+export function bedragPerMaand(kost: VasteKost): number {
   if (kost.frequentie === "jaarlijks") {
     return rondAf(kost.bedrag / 12);
   }
@@ -198,7 +203,7 @@ function bedragPerMaand(kost: VasteKost): number {
 
 // Berekent voor één rekening en één maand de vier delen van het cirkeldiagram.
 // Dit is dezelfde berekening als query 8 in database/03_queries.sql.
-function berekenMaand(gegevens: Gegevens, rekeningId: number, maand: string): MaandOverzicht {
+export function berekenMaand(gegevens: Gegevens, rekeningId: number, maand: string): MaandOverzicht {
   const inkomsten = gegevens.inkomsten
     .filter((i) => i.rekeningId === rekeningId && maandVan(i.datum) === maand)
     .reduce((som, i) => som + i.bedrag, 0);
@@ -232,7 +237,7 @@ function berekenMaand(gegevens: Gegevens, rekeningId: number, maand: string): Ma
 
 // Telt de uitgaven van één maand op per categorie, de grootste eerst.
 // Dit is dezelfde berekening als query 6 in database/03_queries.sql.
-function totaalPerCategorie(gegevens: Gegevens, rekeningId: number, maand: string): CategorieTotaal[] {
+export function totaalPerCategorie(gegevens: Gegevens, rekeningId: number, maand: string): CategorieTotaal[] {
   const totalen = new Map<number, number>();
   for (const uitgave of gegevens.uitgaven) {
     if (uitgave.rekeningId === rekeningId && maandVan(uitgave.datum) === maand) {
@@ -252,14 +257,14 @@ function totaalPerCategorie(gegevens: Gegevens, rekeningId: number, maand: strin
 // ---------- Businessregel 2: de "klopt dit?"-controle ----------
 
 // Is deze uitgave groter dan het alarmbedrag van de gebruiker?
-function isGrootBedrag(bedrag: number, gebruiker: Gebruiker): boolean {
+export function isGrootBedrag(bedrag: number, gebruiker: Gebruiker): boolean {
   return bedrag > gebruiker.alarmBedrag;
 }
 
 // ---------- Businessregel 4: de zichtrekening en een maand afsluiten ----------
 
 // Het saldo: het beginsaldo plus het overschot van elke afgesloten maand (query 9).
-function berekenSaldo(gegevens: Gegevens, rekeningId: number): number {
+export function berekenSaldo(gegevens: Gegevens, rekeningId: number): number {
   const rekening = gegevens.rekeningen.find((r) => r.id === rekeningId);
   const begin = rekening === undefined ? 0 : rekening.beginsaldo;
   const overschotten = gegevens.maandsaldi
@@ -269,13 +274,13 @@ function berekenSaldo(gegevens: Gegevens, rekeningId: number): number {
 }
 
 // Is deze maand al afgesloten voor deze rekening?
-function isAfgesloten(gegevens: Gegevens, rekeningId: number, maand: string): boolean {
+export function isAfgesloten(gegevens: Gegevens, rekeningId: number, maand: string): boolean {
   return gegevens.maandsaldi.some((m) =>
     m.rekeningId === rekeningId && `${m.jaar}-${tweeCijfers(m.maand)}` === maand);
 }
 
 // Een maand afsluiten kan maar één keer, en alleen als de maand voorbij is.
-function magAfsluiten(gegevens: Gegevens, rekeningId: number, maand: string, datumVandaag: string): Controle {
+export function magAfsluiten(gegevens: Gegevens, rekeningId: number, maand: string, datumVandaag: string): Controle {
   if (maand >= maandVan(datumVandaag)) {
     return { soort: "fout", reden: "U kan een maand pas afsluiten als ze voorbij is." };
   }
@@ -286,7 +291,7 @@ function magAfsluiten(gegevens: Gegevens, rekeningId: number, maand: string, dat
 }
 
 // Geeft de maanden met inkomsten of uitgaven voor een rekening, de nieuwste eerst.
-function maandenMetGegevens(gegevens: Gegevens, rekeningId: number, datumVandaag: string): string[] {
+export function maandenMetGegevens(gegevens: Gegevens, rekeningId: number, datumVandaag: string): string[] {
   const maanden = new Set<string>();
   maanden.add(maandVan(datumVandaag));
   for (const inkomst of gegevens.inkomsten) {
@@ -308,14 +313,14 @@ function maandenMetGegevens(gegevens: Gegevens, rekeningId: number, datumVandaag
 }
 
 // Heeft deze rekening in deze maand inkomsten of uitgaven?
-function heeftGegevens(gegevens: Gegevens, rekeningId: number, maand: string): boolean {
+export function heeftGegevens(gegevens: Gegevens, rekeningId: number, maand: string): boolean {
   return gegevens.inkomsten.some((i) => i.rekeningId === rekeningId && maandVan(i.datum) === maand)
     || gegevens.uitgaven.some((u) => u.rekeningId === rekeningId && maandVan(u.datum) === maand);
 }
 
 // Met welke maand opent het overzicht? De nieuwste maand waarin iets ingevoerd is.
 // Zo begint u in een nieuwe maand niet met een leeg scherm. Is er nog niets, dan deze maand.
-function startMaand(gegevens: Gegevens, rekeningId: number, datumVandaag: string): string {
+export function startMaand(gegevens: Gegevens, rekeningId: number, datumVandaag: string): string {
   for (const maand of maandenMetGegevens(gegevens, rekeningId, datumVandaag)) {
     if (heeftGegevens(gegevens, rekeningId, maand)) {
       return maand;
@@ -326,7 +331,7 @@ function startMaand(gegevens: Gegevens, rekeningId: number, datumVandaag: string
 
 // Leest de maand uit de maandkiezer ("2026-11"). Is het veld leeg, staat er iets anders
 // in of ligt de maand in de toekomst, dan geven we de maand van vandaag terug.
-function leesMaand(tekst: string, datumVandaag: string): string {
+export function leesMaand(tekst: string, datumVandaag: string): string {
   const dezeMaand = maandVan(datumVandaag);
   const delen = tekst.split("-");
   if (tekst.length !== 7 || delen.length !== 2) {
@@ -346,7 +351,7 @@ function leesMaand(tekst: string, datumVandaag: string): string {
 // ---------- Businessregel 5: toegang tot rekeningen ----------
 
 // Geeft de rekeningen waartoe een gebruiker toegang heeft.
-function rekeningenVan(gegevens: Gegevens, gebruikerId: number): Rekening[] {
+export function rekeningenVan(gegevens: Gegevens, gebruikerId: number): Rekening[] {
   const nummers = gegevens.toegangen
     .filter((t) => t.gebruikerId === gebruikerId)
     .map((t) => t.rekeningId);
@@ -354,13 +359,13 @@ function rekeningenVan(gegevens: Gegevens, gebruikerId: number): Rekening[] {
 }
 
 // Heeft deze gebruiker toegang tot deze rekening?
-function heeftToegang(gegevens: Gegevens, gebruikerId: number, rekeningId: number): boolean {
+export function heeftToegang(gegevens: Gegevens, gebruikerId: number, rekeningId: number): boolean {
   return gegevens.toegangen.some((t) => t.gebruikerId === gebruikerId && t.rekeningId === rekeningId);
 }
 
 // Verbinden met een rekening kan alleen met een bestaande koppelcode, en niet twee keer.
 // Geeft het nummer van de rekening terug als het mag.
-function zoekRekeningMetCode(gegevens: Gegevens, gebruikerId: number, code: string): GetalResultaat {
+export function zoekRekeningMetCode(gegevens: Gegevens, gebruikerId: number, code: string): GetalResultaat {
   const schoon = code.trim().toUpperCase();
   if (schoon === "") {
     return { soort: "fout", reden: "Vul de koppelcode in die u van uw partner kreeg." };
@@ -382,7 +387,7 @@ const WAARSCHUW_VANAF_PROCENT = 80;
 
 // De vaste kosten van één soort (bijvoorbeeld "Verzekeringen") die nog lopen, per maand.
 // Een jaarlijkse kost telt voor een twaalfde (businessregel 1). Dit is query 24.
-function vasteKostenInCategorie(gegevens: Gegevens, rekeningId: number, categorieId: number): number {
+export function vasteKostenInCategorie(gegevens: Gegevens, rekeningId: number, categorieId: number): number {
   const totaal = gegevens.vasteKosten
     .filter((k) => k.rekeningId === rekeningId && k.categorieId === categorieId && k.actief)
     .reduce((som, k) => som + (k.frequentie === "jaarlijks" ? k.bedrag / 12 : k.bedrag), 0);
@@ -391,7 +396,7 @@ function vasteKostenInCategorie(gegevens: Gegevens, rekeningId: number, categori
 
 // Telt de uitgaven van één categorie in één maand op. Bij een wijziging geeft u in
 // zonderUitgaveId het nummer van de uitgave die niet mag meetellen; anders 0.
-function uitgegevenInCategorie(gegevens: Gegevens, rekeningId: number, categorieId: number, maand: string, zonderUitgaveId: number): number {
+export function uitgegevenInCategorie(gegevens: Gegevens, rekeningId: number, categorieId: number, maand: string, zonderUitgaveId: number): number {
   const totaal = gegevens.uitgaven
     .filter((u) => u.rekeningId === rekeningId && u.categorieId === categorieId
       && maandVan(u.datum) === maand && u.id !== zonderUitgaveId)
@@ -401,7 +406,7 @@ function uitgegevenInCategorie(gegevens: Gegevens, rekeningId: number, categorie
 
 // Onder 80 % is een budget in orde, vanaf 80 % is het bijna op, vanaf 100 % is het overschreden.
 // We vergelijken in centen (gehele getallen), zodat 0,1 + 0,2 geen afrondingsfout geeft.
-function bepaalToestand(uitgegeven: number, budget: number): BudgetToestand {
+export function bepaalToestand(uitgegeven: number, budget: number): BudgetToestand {
   const uitgegevenCenten = rondGeheel(uitgegeven * 100);
   const budgetCenten = rondGeheel(budget * 100);
   if (uitgegevenCenten >= budgetCenten) {
@@ -417,7 +422,7 @@ function bepaalToestand(uitgegeven: number, budget: number): BudgetToestand {
 // Bij een soort uitgave tellen de uitgaven van die maand (query 18); bij een soort vaste
 // kost tellen de vaste kosten die nog lopen, elke maand dezelfde (query 24).
 // Het budget dat het meest gebruikt is, staat eerst.
-function budgettenVanMaand(gegevens: Gegevens, rekeningId: number, maand: string): BudgetOverzicht[] {
+export function budgettenVanMaand(gegevens: Gegevens, rekeningId: number, maand: string): BudgetOverzicht[] {
   const lijst: BudgetOverzicht[] = [];
   for (const budget of gegevens.budgetten) {
     const categorie = gegevens.categorieen.find((c) => c.id === budget.categorieId);
@@ -440,7 +445,7 @@ function budgettenVanMaand(gegevens: Gegevens, rekeningId: number, maand: string
 
 // Een budget toevoegen kan maar één keer per categorie en per rekening,
 // zoals de samengestelde sleutel van de tabel budget.
-function magBudgetToevoegen(gegevens: Gegevens, rekeningId: number, categorieId: number): Controle {
+export function magBudgetToevoegen(gegevens: Gegevens, rekeningId: number, categorieId: number): Controle {
   if (gegevens.budgetten.some((b) => b.rekeningId === rekeningId && b.categorieId === categorieId)) {
     return { soort: "fout", reden: "Hiervoor bestaat al een budget. Kies Wijzigen bij dat budget." };
   }
@@ -451,7 +456,7 @@ function magBudgetToevoegen(gegevens: Gegevens, rekeningId: number, categorieId:
 
 // Hoeveel komt deze uitgave boven het budget van haar categorie uit?
 // Geeft 0 als ze past, als ze het budget exact bereikt of als er geen budget is (query 19).
-function bedragBovenBudget(gegevens: Gegevens, uitgave: Uitgave): number {
+export function bedragBovenBudget(gegevens: Gegevens, uitgave: Uitgave): number {
   const budget = gegevens.budgetten.find((b) =>
     b.rekeningId === uitgave.rekeningId && b.categorieId === uitgave.categorieId);
   if (budget === undefined) {
@@ -468,7 +473,7 @@ function bedragBovenBudget(gegevens: Gegevens, uitgave: Uitgave): number {
 
 // De waarschuwing na het bewaren van een uitgave: een zin als het budget van die
 // categorie bijna op of overschreden is, en een lege tekst als alles in orde is.
-function budgetWaarschuwing(gegevens: Gegevens, rekeningId: number, categorieId: number, maand: string): string {
+export function budgetWaarschuwing(gegevens: Gegevens, rekeningId: number, categorieId: number, maand: string): string {
   const overzicht = budgettenVanMaand(gegevens, rekeningId, maand).find((b) => b.categorieId === categorieId);
   if (overzicht === undefined) {
     return "";
@@ -495,7 +500,7 @@ interface DiagramDeel {
 
 // Verdeelt het maandoverzicht in delen voor het cirkeldiagram.
 // Bij een tekort is er geen deel "nog te besteden": de drie uitgaven vullen dan de cirkel.
-function maakDiagramDelen(overzicht: MaandOverzicht): DiagramDeel[] {
+export function maakDiagramDelen(overzicht: MaandOverzicht): DiagramDeel[] {
   const delen: DiagramDeel[] = [
     { naam: "Vast te betalen", bedrag: overzicht.vast, kleur: "#f5a524", procent: 0 },
     { naam: "Uitgegeven aan noodzaken", bedrag: overzicht.noodzaak, kleur: "#6cb4ff", procent: 0 },
@@ -513,7 +518,7 @@ function maakDiagramDelen(overzicht: MaandOverzicht): DiagramDeel[] {
 
 // Bouwt de CSS voor het cirkeldiagram, bijvoorbeeld
 // "conic-gradient(#f5a524 0% 52%, #6cb4ff 52% 67%, ...)".
-function maakCirkelCss(delen: DiagramDeel[]): string {
+export function maakCirkelCss(delen: DiagramDeel[]): string {
   const stukken: string[] = [];
   let start = 0;
   for (const deel of delen) {

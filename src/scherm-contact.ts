@@ -2,6 +2,15 @@
 // Scherm 8: contact en hulp. Een bericht sturen kan met en zonder account.
 // Er is geen backend: het bericht wordt bewaard bij de andere gegevens in deze browser.
 
+import type { Contactbericht, Controle, Onderwerp } from "./types";
+import {
+  controleerBericht, controleerEmailVorm, controleerTekst, formatteerDatum, vandaag, volgendId,
+} from "./logica";
+import {
+  bewaarEnTeken, bijKlik, bijVerzenden, element, focusOp, huidigeGebruiker, leesVeld, maak, toestand, toon,
+  toonFout, toonScherm, verbergMelding, vulVeld,
+} from "./ui";
+
 // De tekst die de gebruiker ziet bij elk onderwerp.
 function onderwerpTekst(onderwerp: Onderwerp): string {
   switch (onderwerp) {
@@ -22,7 +31,7 @@ function tekenContactTeller(): void {
 }
 
 // Maakt het formulier leeg. Wie aangemeld is, krijgt zijn naam en e-mailadres al ingevuld.
-function leegContactFormulier(): void {
+export function leegContactFormulier(): void {
   const gebruiker = huidigeGebruiker();
   vulVeld("contact-naam", gebruiker === undefined ? "" : `${gebruiker.voornaam} ${gebruiker.naam}`);
   vulVeld("contact-email", gebruiker === undefined ? "" : gebruiker.email);
@@ -34,15 +43,15 @@ function leegContactFormulier(): void {
 
 // Tekent de berichten van wie aangemeld is. Een bezoeker zonder account ziet in de
 // plaats daarvan de knop om terug te gaan naar het aanmeldscherm.
-function tekenContact(): void {
-  const isAangemeld = aangemeldId !== null;
+export function tekenContact(): void {
+  const isAangemeld = toestand.aangemeldId !== null;
   toon("contact-terug", !isAangemeld);
   toon("contact-berichten", isAangemeld);
 
   const lijst = element("lijst-berichten");
   lijst.replaceChildren();
-  const berichten = gegevens.contactberichten
-    .filter((b) => b.gebruikerId !== null && b.gebruikerId === aangemeldId)
+  const berichten = toestand.gegevens.contactberichten
+    .filter((b) => b.gebruikerId !== null && b.gebruikerId === toestand.aangemeldId)
     .sort((a, b) => b.verstuurdOp.localeCompare(a.verstuurdOp));
   if (berichten.length === 0) {
     lijst.append(maak("p", "text-zacht", "U stuurde nog geen berichten."));
@@ -89,8 +98,8 @@ function verwerkContactFormulier(): void {
   }
 
   const nieuw: Contactbericht = {
-    id: volgendId(gegevens.contactberichten.map((b) => b.id)),
-    gebruikerId: aangemeldId,
+    id: volgendId(toestand.gegevens.contactberichten.map((b) => b.id)),
+    gebruikerId: toestand.aangemeldId,
     naam: naam,
     email: email,
     onderwerp: onderwerp,
@@ -98,13 +107,13 @@ function verwerkContactFormulier(): void {
     status: "nieuw",
     verstuurdOp: vandaag(),
   };
-  gegevens.contactberichten.push(nieuw);
+  toestand.gegevens.contactberichten.push(nieuw);
   leegContactFormulier();
   bewaarEnTeken("Uw bericht is bewaard. Dit is een demo: het wordt niet echt verstuurd.");
 }
 
 // Koppelt het formulier, de teller en de knop van dit scherm.
-function koppelContact(): void {
+export function koppelContact(): void {
   bijVerzenden("formulier-contact", verwerkContactFormulier);
   element("contact-bericht").addEventListener("input", tekenContactTeller);
   bijKlik("contact-terug", () => {
