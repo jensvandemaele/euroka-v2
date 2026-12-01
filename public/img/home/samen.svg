@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 360" role="img" aria-labelledby="t d">
+  <title id="t">Samen één rekening beheren</title>
+  <desc id="d">Twee personen zijn met een koppelcode verbonden aan dezelfde gezamenlijke rekening.</desc>
+  <g fill="#1b1b1b" stroke="#3a3a3a" stroke-width="3">
+    <circle cx="90" cy="110" r="62"/><circle cx="90" cy="270" r="62"/>
+  </g>
+  <g fill="#cfc8b8">
+    <circle cx="90" cy="92" r="20"/><path d="M52 150 a38 34 0 0 1 76 0 z"/>
+    <circle cx="90" cy="252" r="20"/><path d="M52 310 a38 34 0 0 1 76 0 z"/>
+  </g>
+  <text x="90" y="40" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="14" fill="#f7f1e3">eigenaar</text>
+  <text x="90" y="352" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="14" fill="#f7f1e3">partner</text>
+  <path d="M152 110 C 220 110, 230 180, 290 180" fill="none" stroke="#f5a524" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"/>
+  <path d="M152 270 C 220 270, 230 180, 290 180" fill="none" stroke="#f5a524" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"/>
+  <rect x="290" y="100" width="250" height="160" rx="22" fill="#1b1b1b" stroke="#f5a524" stroke-width="4"/>
+  <text x="314" y="140" font-family="Verdana, Arial, sans-serif" font-size="13" fill="#cfc8b8">Gezamenlijke rekening</text>
+  <text x="314" y="182" font-family="Anton, Impact, Arial Narrow, sans-serif" font-size="30" fill="#f7f1e3">€ 4.026,30</text>
+  <rect x="314" y="204" width="150" height="34" rx="10" fill="#0e0e0e" stroke="#3a3a3a" stroke-width="2"/>
+  <text x="389" y="227" text-anchor="middle" font-family="Courier New, monospace" font-size="16" font-weight="700" fill="#f5a524">TULP-7305</text>
+  <text x="474" y="227" font-family="Verdana, Arial, sans-serif" font-size="11" fill="#cfc8b8">koppelcode</text>
+</svg>

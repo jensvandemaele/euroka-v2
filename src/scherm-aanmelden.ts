@@ -1,5 +1,5 @@
 // scherm-aanmelden.ts
-// Het aanmeldscherm (index.html): aanmelden en een account maken bij Supabase Auth.
+// Het aanmeldscherm (login.html): aanmelden en een account maken bij Supabase Auth.
 // Het wachtwoord gaat rechtstreeks naar Supabase; de app bewaart het nergens.
 
 import type { Controle } from "./types";

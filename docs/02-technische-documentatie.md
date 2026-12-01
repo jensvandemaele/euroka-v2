@@ -48,7 +48,7 @@ Bij `npm run bouw` leest Vite de acht HTML-bestanden uit `vite.config.js`, volgt
 | Vraag | Antwoord |
 |---|---|
 | Waar staat de kop met het menu? | Eén keer, in `bouwKop()` in `ui.ts`. In elk HTML-bestand staat alleen een leeg `<header id="kop">` |
-| Hoe weet een pagina wie aangemeld is? | `startPagina` vraagt het aan Supabase (`leesAanmelding`). Zonder aanmelding gaat het naar `index.html` |
+| Hoe weet een pagina wie aangemeld is? | `startPagina` vraagt het aan Supabase (`leesAanmelding`). Zonder aanmelding gaat het naar `login.html` (alleen `index.html`, de homepage, en `contact.html` zijn vrij) |
 | Hoe blijven de gekozen rekening en maand bewaard? | `bewaarKeuze` en `laadKeuze` in `data.ts`, met een type guard zoals voor de andere gegevens |
 | Hoe verschijnt "Welkom, Maria" op de volgende pagina? | `bewaarMelding` zet de tekst klaar; `haalMelding` leest ze op de volgende pagina en gooit ze weg |
 | Hoe ga je naar een andere pagina? | Het menu bestaat uit gewone links. Vanuit de code doet `gaNaar()` het met `location.href` |

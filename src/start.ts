@@ -12,7 +12,7 @@ import {
 } from "./ui";
 
 // Start één pagina. Async: aanmelding en gegevens komen van Supabase, en daar wachten we op.
-// - pagina: de naam van de pagina, bijvoorbeeld "budgetten" ("aanmelden" is index.html)
+// - pagina: de naam van de pagina, bijvoorbeeld "budgetten" ("aanmelden" is login.html, "home" is index.html)
 // - koppel: hangt de formulieren en knoppen van de pagina aan hun functie
 // - maakLeeg: zet de formulieren van de pagina in hun beginstand
 // - teken: tekent het scherm met de gegevens van nu
@@ -25,8 +25,8 @@ export async function startPagina(pagina: string, koppel: () => void, maakLeeg: 
     return;
   }
 
-  // Businessregel 5: zonder aanmelden zie je alleen het aanmeldscherm en het contactscherm.
-  if (aanmelding.authId === null && pagina !== "aanmelden" && pagina !== "contact") {
+  // Businessregel 5: zonder aanmelden zie je alleen de homepage, het aanmeldscherm en het contactscherm.
+  if (aanmelding.authId === null && pagina !== "home" && pagina !== "aanmelden" && pagina !== "contact") {
     gaNaar("aanmelden");
     return;
   }

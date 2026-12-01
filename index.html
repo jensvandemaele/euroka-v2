@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="nl-BE" id="pagina">
-<!-- Het aanmeldscherm: zichtbaar zolang niemand aangemeld is.
-     De kop met het menu en het bevestigingsscherm worden opgebouwd door src/ui.ts (bouwKop en
-     bouwDialoog), zodat ze niet in elk HTML-bestand herhaald staan.
-     Het scherm zelf wordt getekend door src/scherm-aanmelden.ts; src/pagina-aanmelden.ts start de pagina. -->
+<!-- De homepage: legt uit wat Euroka is en voor wie, in de stijl van Finestar (grote koppen,
+     genummerde diensten, een lopende band, cijfers en een duidelijke oproep).
+     Aanmelden en een account maken gebeurt op login.html.
+     De kop wordt opgebouwd door src/ui.ts (bouwKop); src/pagina-home.ts start de pagina.
+     De illustraties in public/img/home/ zijn eigen tekeningen (SVG). -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,61 +20,147 @@
   <!-- De kop: leeg in de HTML, gevuld door bouwKop() in src/ui.ts -->
   <header id="kop" class="border-b border-rand"></header>
 
-  <main id="inhoud" class="mx-auto max-w-5xl px-4 py-8">
-    <!-- Hier komt een bevestiging of een foutmelding na elke actie: toonMelding() in ui.ts. -->
-    <p id="melding" class="mb-6 hidden rounded-xl border-2 p-4 font-bold" role="status" aria-live="polite"></p>
+  <main id="inhoud">
+    <div class="mx-auto max-w-5xl px-4">
+      <!-- Een melding van startPagina, bijvoorbeeld als Supabase niet bereikbaar is. -->
+      <p id="melding" class="mt-6 hidden rounded-xl border-2 p-4 font-bold" role="status" aria-live="polite"></p>
+    </div>
 
-    <section id="scherm-aanmelden" class="verschijn">
-      <img src="/img/euroka-logo.png" alt="" width="397" height="520" class="mx-auto mb-6 h-48 w-auto">
-      <h1 class="kop">Zie in één cirkel hoe u rondkomt.</h1>
-      <p class="mx-auto mt-4 max-w-2xl text-center text-zacht">Wat moet u vast betalen, wat gaf u al uit, en wat kan u deze maand nog besteden? Euroka toont het u groot en duidelijk, zonder koppeling met uw bank.</p>
-      <p class="mx-auto mt-4 max-w-2xl rounded-xl border-2 border-amber p-4"><strong>Dit is een schoolopdracht met fictieve gegevens.</strong> Wil u de app zien met gevulde schermen? Maak dan een account met het e-mailadres <strong>maria.declercq@voorbeeld.be</strong> of <strong>roger.vanhoutte@voorbeeld.be</strong> en een wachtwoord naar keuze. Gebruik geen wachtwoord dat u elders ook gebruikt.</p>
-
-      <div class="mt-8 grid gap-6 md:grid-cols-2">
-        <!-- Formulier aanmelden: meldAan() stuurt e-mailadres en wachtwoord naar Supabase Auth. Links en rechts naast elkaar vanaf tablet (md:grid-cols-2). -->
-        <form id="formulier-aanmelden" class="kaart" novalidate>
-          <h2 class="kop-klein">Aanmelden</h2>
-          <div class="mt-4">
-            <label class="label" for="aanmeld-email">E-mailadres</label>
-            <input class="veld" type="email" id="aanmeld-email" autocomplete="username">
-          </div>
-          <div class="mt-4">
-            <label class="label" for="aanmeld-wachtwoord">Wachtwoord</label>
-            <input class="veld" type="password" id="aanmeld-wachtwoord" autocomplete="current-password">
-          </div>
-          <p id="fout-aanmelden" class="foutregel hidden" role="alert"></p>
-          <button type="submit" class="knop mt-5 w-full">Aanmelden</button>
-        </form>
-
-        <!-- Formulier nieuw account: maakAccount() maakt een account bij Supabase Auth; de database maakt de gebruiker, een eigen zichtrekening en de toegang als eigenaar. -->
-        <form id="formulier-registreren" class="kaart" novalidate>
-          <h2 class="kop-klein">Nieuw account maken</h2>
-          <div class="mt-4">
-            <label class="label" for="registreer-voornaam">Voornaam</label>
-            <input class="veld" type="text" id="registreer-voornaam" autocomplete="given-name">
-          </div>
-          <div class="mt-4">
-            <label class="label" for="registreer-naam">Familienaam</label>
-            <input class="veld" type="text" id="registreer-naam" autocomplete="family-name">
-          </div>
-          <div class="mt-4">
-            <label class="label" for="registreer-email">E-mailadres</label>
-            <input class="veld" type="email" id="registreer-email" autocomplete="email">
-          </div>
-          <div class="mt-4">
-            <label class="label" for="registreer-wachtwoord">Wachtwoord (minstens 8 tekens)</label>
-            <input class="veld" type="password" id="registreer-wachtwoord" autocomplete="new-password">
-          </div>
-          <p class="mt-3 text-zacht">U krijgt meteen een eigen zichtrekening.</p>
-          <p id="fout-registreren" class="foutregel hidden" role="alert"></p>
-          <button type="submit" class="knop mt-5 w-full">Account maken</button>
-        </form>
+    <!-- 1. De hero: wat Euroka is, in één zin, met de twee belangrijkste knoppen. -->
+    <section class="mx-auto grid max-w-5xl items-center gap-10 px-4 py-12 md:grid-cols-[1.2fr_1fr] md:py-20">
+      <div class="verschijn">
+        <p class="labeltje">Budget-app voor alle leeftijden</p>
+        <h1 class="home-titel mt-4">Zie in één cirkel hoe u <span class="text-amber">rondkomt.</span></h1>
+        <p class="mt-6 max-w-xl text-lg text-zacht">Wat moet u vast betalen, wat gaf u al uit, en wat kan u deze maand nog besteden? Euroka toont het groot en duidelijk. Zonder koppeling met uw bank, zonder kleine lettertjes.</p>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a class="knop" id="home-start" href="login.html#formulier-registreren">Gratis account maken</a>
+          <a class="knop-tweede" id="home-aanmelden" href="login.html">Ik heb al een account</a>
+        </div>
+        <p class="mt-6 text-zacht"><strong class="text-papier">Schoolopdracht met fictieve gegevens.</strong> Wilt u de app gevuld zien? Maak een account met <strong class="text-papier">maria.declercq@voorbeeld.be</strong> en een eigen wachtwoord.</p>
       </div>
+      <img src="/img/home/telefoon.svg" alt="Het overzicht van Euroka op een smartphone: een cirkel in vier kleuren met in het midden wat u nog kan besteden." width="420" height="640" class="mx-auto w-64 sm:w-80 md:w-full md:max-w-sm">
+    </section>
 
-      <!-- Kaart met de knop naar het contactscherm, ook zonder account. -->
-      <div class="kaart mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p>Een vraag of een probleem? U kan ons ook zonder account een bericht sturen.</p>
-        <a class="knop-tweede shrink-0" id="knop-naar-contact" href="contact.html">Contact en hulp</a>
+    <!-- 2. De lopende band, zoals op Finestar. Puur decoratie: voor schermlezers verborgen. -->
+    <div class="band" aria-hidden="true">
+      <div class="band-inhoud">
+        <span>Vast te betalen</span><span>✦</span><span>Noodzaken</span><span>✦</span><span>Vrije tijd</span><span>✦</span><span>Nog te besteden</span><span>✦</span><span>Seniorenweergave</span><span>✦</span><span>Samen beheren</span><span>✦</span>
+        <span>Vast te betalen</span><span>✦</span><span>Noodzaken</span><span>✦</span><span>Vrije tijd</span><span>✦</span><span>Nog te besteden</span><span>✦</span><span>Seniorenweergave</span><span>✦</span><span>Samen beheren</span><span>✦</span>
+      </div>
+    </div>
+
+    <!-- 3. Wat Euroka doet: vier diensten, genummerd 01 tot 04. -->
+    <section class="mx-auto max-w-5xl px-4 py-16" aria-labelledby="titel-diensten">
+      <p class="labeltje">Wat Euroka doet</p>
+      <h2 id="titel-diensten" class="home-kop mt-3">Uw geld, zonder gepuzzel.</h2>
+      <ol class="mt-10">
+        <li class="dienst">
+          <span class="dienst-nr">01</span>
+          <div>
+            <h3 class="kop-klein">Alles in één cirkel</h3>
+            <p class="mt-2 text-zacht">Vaste kosten in amber, noodzaken in blauw, vrije tijd in roze en wat overblijft in groen. Een jaarlijkse kost telt elke maand voor een twaalfde mee, zodat een factuur u nooit verrast.</p>
+          </div>
+        </li>
+        <li class="dienst">
+          <span class="dienst-nr">02</span>
+          <div class="grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-center">
+            <div>
+              <h3 class="kop-klein">Budgetten die op tijd waarschuwen</h3>
+              <p class="mt-2 text-zacht">Kies per soort uitgave of vaste kost een bedrag per maand. Vanaf 80 % zegt Euroka dat het budget bijna op is, en een uitgave die erover gaat, vraagt eerst om bevestiging. Altijd in woorden, niet alleen in kleur.</p>
+            </div>
+            <img src="/img/home/budget.svg" alt="Drie budgetten met een balk: boodschappen in orde, uit eten bijna op, kleding overschreden." width="560" height="360" class="w-full rounded-2xl">
+          </div>
+        </li>
+        <li class="dienst">
+          <span class="dienst-nr">03</span>
+          <div class="grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-center">
+            <div>
+              <h3 class="kop-klein">"Klopt dit?" bij een groot bedrag</h3>
+              <p class="mt-2 text-zacht">U kiest zelf vanaf welk bedrag Euroka extra vraagt of een uitgave klopt. Erbij staat het nummer van uw vertrouwenspersoon: een dochter, een buur of een mantelzorger. Zo ziet u een oplichter aan de telefoon sneller.</p>
+            </div>
+            <img src="/img/home/bel.svg" alt="Een venster 'Klopt dit?' bij een cadeaubon van 450 euro, met het telefoonnummer van de vertrouwenspersoon." width="560" height="360" class="w-full rounded-2xl">
+          </div>
+        </li>
+        <li class="dienst">
+          <span class="dienst-nr">04</span>
+          <div class="grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-center">
+            <div>
+              <h3 class="kop-klein">Samen één rekening</h3>
+              <p class="mt-2 text-zacht">Getrouwd of samenwonend? Met de koppelcode van de rekening verbindt uw partner zich aan dezelfde zichtrekening. U ziet allebei dezelfde cijfers en wie welke uitgave invoerde.</p>
+            </div>
+            <img src="/img/home/samen.svg" alt="Twee personen verbonden met een gezamenlijke rekening via de koppelcode TULP-7305." width="560" height="360" class="w-full rounded-2xl">
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 4. De seniorenweergave: het verschil met Euroka in één beeld. -->
+    <section class="border-y border-rand bg-kaart" aria-labelledby="titel-senioren">
+      <div class="mx-auto grid max-w-5xl items-center gap-10 px-4 py-16 md:grid-cols-2">
+        <div>
+          <p class="labeltje">Voor wie het groot en eenvoudig wil</p>
+          <h2 id="titel-senioren" class="home-kop mt-3">Eén klik naar grote tekst.</h2>
+          <p class="mt-4 text-zacht">Met de knop <strong class="text-papier">Seniorenweergave</strong> rechtsboven wordt de tekst groter (18, 20 of 24 px, u kiest zelf) en ziet u alleen wat telt: hoeveel u nog kan uitgeven. Uw keuze blijft bewaard bij uw account, op elk toestel.</p>
+          <ul class="mt-6 grid gap-3">
+            <li class="vinkje">Knoppen van minstens 48 px hoog, makkelijk te raken</li>
+            <li class="vinkje">Hoog contrast: lichte tekst op een donkere achtergrond</li>
+            <li class="vinkje">Een lettertype dat gemaakt is om goed te lezen</li>
+          </ul>
+        </div>
+        <img src="/img/home/senioren.svg" alt="Links de standaardweergave met meer cijfers, rechts de seniorenweergave met grote tekst." width="560" height="380" class="w-full">
+      </div>
+    </section>
+
+    <!-- 5. De cijfers, zoals de "numbers"-strook van Finestar. Alleen echte feiten. -->
+    <section class="mx-auto max-w-5xl px-4 py-16" aria-label="Euroka in cijfers">
+      <dl class="grid grid-cols-2 gap-6 lg:grid-cols-4">
+        <div class="cijfer"><dt>kleuren in de cirkel</dt><dd>4</dd></div>
+        <div class="cijfer"><dt>klik naar grote tekst</dt><dd>1</dd></div>
+        <div class="cijfer"><dt>kost de app</dt><dd>€ 0</dd></div>
+        <div class="cijfer"><dt>koppelingen met uw bank</dt><dd>0</dd></div>
+      </dl>
+    </section>
+
+    <!-- 6. Zo werkt het: drie stappen. -->
+    <section class="mx-auto max-w-5xl px-4 pb-16" aria-labelledby="titel-stappen">
+      <p class="labeltje">Zo werkt het</p>
+      <h2 id="titel-stappen" class="home-kop mt-3">In drie stappen op weg.</h2>
+      <ol class="mt-10 grid gap-6 md:grid-cols-3">
+        <li class="kaart stap"><span class="stap-nr">1</span><h3 class="kop-klein mt-4">Account maken</h3><p class="mt-2 text-zacht">Voornaam, familienaam, e-mailadres en een wachtwoord. U krijgt meteen een eigen zichtrekening.</p></li>
+        <li class="kaart stap"><span class="stap-nr">2</span><h3 class="kop-klein mt-4">Invullen wat vastligt</h3><p class="mt-2 text-zacht">Uw inkomsten en vaste kosten, één keer. Daarna voegt u alleen nog uitgaven toe, in een paar seconden.</p></li>
+        <li class="kaart stap"><span class="stap-nr">3</span><h3 class="kop-klein mt-4">Elke maand afsluiten</h3><p class="mt-2 text-zacht">Wat overblijft, gaat naar uw zichtrekening. Zo ziet u maand na maand of u spaart.</p></li>
+      </ol>
+    </section>
+
+    <!-- 7. Veilig: wat er met de gegevens gebeurt. -->
+    <section class="mx-auto max-w-5xl px-4 pb-16" aria-labelledby="titel-veilig">
+      <div class="kaart grid gap-6 md:grid-cols-[auto_1fr] md:items-center">
+        <span class="slot" aria-hidden="true">🔒</span>
+        <div>
+          <h2 id="titel-veilig" class="kop-klein">Uw gegevens zijn alleen van u</h2>
+          <p class="mt-2 text-zacht">Euroka is niet met uw bank verbonden: u vult zelf in wat u wil. Uw gegevens staan in een beveiligde online database. De database zelf controleert dat u alleen de rekeningen ziet waartoe u toegang hebt. Uw wachtwoord wordt nooit leesbaar bewaard.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Veelgestelde vragen: <details> werkt zonder JavaScript en met het toetsenbord. -->
+    <section class="mx-auto max-w-4xl px-4 pb-16" aria-labelledby="titel-vragen">
+      <p class="labeltje">Veelgestelde vragen</p>
+      <h2 id="titel-vragen" class="home-kop mt-3">Goed om te weten.</h2>
+      <div class="mt-8 grid gap-3">
+        <details class="vraag"><summary>Moet ik mijn bankgegevens invullen?</summary><p>Nee. Euroka vraagt nooit een rekeningnummer of een code van uw bank. U typt zelf uw inkomsten en uitgaven in.</p></details>
+        <details class="vraag"><summary>Kost Euroka iets?</summary><p>Nee. Euroka is een schoolopdracht en volledig gratis.</p></details>
+        <details class="vraag"><summary>Kan mijn partner meekijken?</summary><p>Ja. Geef uw partner de koppelcode van uw rekening (die staat bij Zichtrekening). Na het verbinden ziet u allebei dezelfde rekening.</p></details>
+        <details class="vraag"><summary>Ik zie slecht. Kan de tekst groter?</summary><p>Ja. Klik rechtsboven op Seniorenweergave. Bij Instellingen kiest u daarna groot of extra groot.</p></details>
+        <details class="vraag"><summary>Ik heb een vraag of een probleem.</summary><p>Stuur ons een bericht via <a class="underline decoration-amber underline-offset-4" href="contact.html">Contact en hulp</a>, ook zonder account.</p></details>
+      </div>
+    </section>
+
+    <!-- 9. De laatste oproep. -->
+    <section class="bg-amber text-nacht" aria-labelledby="titel-oproep">
+      <div class="mx-auto flex max-w-5xl flex-col items-start gap-6 px-4 py-14 md:flex-row md:items-center md:justify-between">
+        <h2 id="titel-oproep" class="home-kop text-nacht">Klaar om te zien hoe u rondkomt?</h2>
+        <a class="knop-donker shrink-0" id="home-oproep" href="login.html#formulier-registreren">Gratis account maken</a>
       </div>
     </section>
   </main>
@@ -81,11 +168,17 @@
   <!-- Het bevestigingsscherm: leeg in de HTML, gevuld door bouwDialoog() in src/ui.ts -->
   <div id="dialoog" class="fixed inset-0 z-10 hidden items-center justify-center bg-black/80 p-4"></div>
 
-  <footer class="mx-auto max-w-5xl px-4 pb-10 text-zacht">
-    <p>Euroka is een schoolopdracht met fictieve gegevens. Uw gegevens staan in een online database (Supabase); alleen u en wie een rekening met u deelt, kan ze zien.</p>
+  <footer class="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-10 text-zacht sm:flex-row sm:items-center sm:justify-between">
+    <img src="/img/euroka-liggend.png" alt="Euroka" width="658" height="240" class="h-10 w-auto self-start">
+    <nav class="flex flex-wrap gap-x-6 gap-y-2" aria-label="Voettekst">
+      <a class="underline-offset-4 hover:text-amber hover:underline" href="login.html">Aanmelden</a>
+      <a class="underline-offset-4 hover:text-amber hover:underline" href="login.html#formulier-registreren">Account maken</a>
+      <a class="underline-offset-4 hover:text-amber hover:underline" href="contact.html">Contact en hulp</a>
+    </nav>
+    <p class="text-sm">Schoolopdracht Syntra West · fictieve gegevens · eigen illustraties</p>
   </footer>
 
   <!-- Het startbestand van deze pagina. Vite bundelt het met alles wat het importeert. -->
-  <script type="module" src="./src/pagina-aanmelden.ts"></script>
+  <script type="module" src="./src/pagina-home.ts"></script>
 </body>
 </html>

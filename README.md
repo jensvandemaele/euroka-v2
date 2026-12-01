@@ -13,9 +13,10 @@ De knop **Seniorenweergave** rechtsboven wisselt tussen de twee. Wie aangemeld i
 
 ## Pagina's
 
-Elke pagina is een eigen HTML-bestand met een eigen adres: `index.html` (aanmelden), `overzicht.html`, `inkomsten.html`, `uitgaven.html`, `budgetten.html`, `rekening.html`, `instellingen.html` en `contact.html`.
+Elke pagina is een eigen HTML-bestand met een eigen adres: `index.html` (de homepage), `login.html` (aanmelden), `overzicht.html`, `inkomsten.html`, `uitgaven.html`, `budgetten.html`, `rekening.html`, `instellingen.html` en `contact.html`.
 
-1. Aanmelden en account maken
+0. Homepage: wat Euroka is en voor wie, in de stijl van Finestar (grote koppen, genummerde diensten, een lopende band, cijfers, stappen, veelgestelde vragen), met eigen illustraties
+1. Aanmelden en account maken (`login.html`)
 2. Overzicht met het cirkeldiagram, een maandkiezer met kalender, de knoppen "Vorige maand" en "Volgende maand" en een waarschuwing bij budgetten die bijna op zijn
 3. Inkomsten
 4. Uitgaven en vaste kosten, met zoeken en filteren
@@ -67,9 +68,9 @@ Nodig: Node.js 20 of hoger.
 
 | Bestand | Wat staat erin |
 |---|---|
-| `index.html` en zeven andere `.html`-bestanden | Eén HTML-bestand per pagina. Elk bevat alleen zijn eigen scherm; de kop, het menu en het bevestigingsscherm bouwt `ui.ts` |
+| `index.html` (homepage), `login.html` (aanmelden) en zeven andere `.html`-bestanden | Eén HTML-bestand per pagina. Elk bevat alleen zijn eigen scherm; de kop, het menu en het bevestigingsscherm bouwt `ui.ts` |
 | `src/pagina-….ts` | Acht startbestanden, één per pagina: geven de functies van hun scherm door aan `startPagina` |
-| `public/img/` | Het logo van Euroka. Vite kopieert de map `public` ongewijzigd naar `dist` |
+| `public/img/` | Het logo van Euroka en in `public/img/home/` de vijf illustraties van de homepage (eigen tekeningen, SVG). Vite kopieert de map `public` ongewijzigd naar `dist` |
 | `src/input.css` | Tailwind, de kleuren en de lettertypes (`@font-face` naar de map `fonts`) |
 | `src/types.ts` | Eén type per tabel van de database |
 | `src/data.ts` | Type guards die de gegevens nakijken, en de voorkeuren in `localStorage` |
@@ -77,7 +78,8 @@ Nodig: Node.js 20 of hoger.
 | `src/supabase.ts`, `src/config.ts` | De verbinding met Supabase; het adres en de publieke sleutel |
 | `src/logica.ts` | Berekeningen, validatie en businessregels (raakt de pagina niet aan) |
 | `src/ui.ts` | Wat alle pagina's delen: de toestand van de app, hulpfuncties, de kop met het menu (`bouwKop`), het bevestigingsscherm (`bouwDialoog`), de twee weergaven, naar een andere pagina gaan (`gaNaar`) en van maand wisselen |
-| `src/scherm-aanmelden.ts` | Aanmelden en account maken |
+| `src/scherm-home.ts` | De homepage: wie al aangemeld is, krijgt de knop "Naar mijn overzicht" |
+| `src/scherm-aanmelden.ts` | Aanmelden en account maken (`login.html`) |
 | `src/scherm-overzicht.ts` | Het overzicht met het cirkeldiagram |
 | `src/scherm-inkomsten.ts` | Inkomsten |
 | `src/scherm-uitgaven.ts` | Uitgaven (zoeken, filteren, de drie waarschuwingen) en vaste kosten |
@@ -124,7 +126,7 @@ Drie dingen volgen uit de opsplitsing:
 
 - **De kop staat één keer in de code.** Zonder framework kan je een stuk HTML niet delen tussen pagina's. Daarom is de kop in elk HTML-bestand een leeg `<header id="kop">`, en bouwt `bouwKop()` in `ui.ts` er het logo, de knoppen en het menu in. Hetzelfde geldt voor het bevestigingsscherm (`bouwDialoog`). Een menuknop toevoegen is één regel in de lijst `MENU`.
 - **Wat moet blijven, staat in Supabase of in `localStorage`.** Bij een klik in het menu laadt de browser een nieuwe pagina en begint het script opnieuw; variabelen zijn dan weg. De gegevens komen opnieuw uit Supabase, de aanmelding onthoudt de bibliotheek van Supabase, en de gekozen rekening en maand staan in `localStorage`.
-- **Elke pagina kijkt zelf na of je aangemeld bent.** Zonder aanmelding stuurt `startPagina` je naar `index.html`; alleen het aanmeldscherm en het contactscherm zijn vrij (businessregel 5).
+- **Elke pagina kijkt zelf na of je aangemeld bent.** Zonder aanmelding stuurt `startPagina` je naar `login.html`; alleen de homepage, het aanmeldscherm en het contactscherm zijn vrij (businessregel 5).
 
 Binnen één pagina delen de bestanden hun toestand via het object `toestand` in `ui.ts`: een bestand mag een geïmporteerde variabele niet opnieuw toewijzen, maar een eigenschap van een geïmporteerd object wel. In `toestand.tekenPagina` staat de tekenfunctie van de open pagina, zodat `bewaarEnTeken()` na elke wijziging het juiste scherm opnieuw tekent.
 
@@ -230,7 +232,7 @@ De cursus werkt in de terminal, niet in een webpagina. Deze onderdelen staan in 
 2. **"Klopt dit?"-controle.** Bij een uitgave boven het eigen alarmbedrag vraagt de app om bevestiging en toont ze het nummer van de vertrouwenspersoon (`isGrootBedrag`, query 10).
 3. **Nog te besteden.** Inkomsten min vaste kosten min uitgaven. Komt een maand door een nieuwe uitgave in het rood, dan waarschuwt de app eerst (`berekenMaand`, query 8).
 4. **Maand afsluiten.** Het overschot van een voorbije maand gaat één keer naar de zichtrekening (`magAfsluiten`, query 15).
-5. **Toegang.** Een gebruiker ziet alleen rekeningen waartoe hij toegang heeft: de database dwingt dat af met Row Level Security. Verbinden kan alleen met een bestaande koppelcode, en niet twee keer (functie `verbind_met_rekening`, query 14).
+5. **Toegang.** Zonder aanmelden zie je alleen de homepage, het aanmeldscherm en het contactscherm. Een gebruiker ziet alleen rekeningen waartoe hij toegang heeft: de database dwingt dat af met Row Level Security. Verbinden kan alleen met een bestaande koppelcode, en niet twee keer (functie `verbind_met_rekening`, query 14).
 6. **Budgetbewaking.** Per rekening kan er één budget per maand zijn voor elke soort uitgave (boodschappen, kleding, …) en voor elke soort vaste kost (huur, huislening, autolening, gas en elektriciteit, water, telefoon en internet, verzekeringen, belastingen, ziekenfonds, abonnementen, andere vaste kosten). Bij een soort uitgave tellen de uitgaven van de maand; bij een soort vaste kost tellen de vaste kosten van die soort die nog lopen. Is minder dan 80 % gebruikt, dan is het budget in orde; vanaf 80 % is het "bijna op"; vanaf 100 % is het "overschreden". De toestand staat altijd in woorden, niet alleen in kleur. Na het bewaren van een uitgave zegt de app het erbij als het budget bijna op is (`bepaalToestand`, `budgettenVanMaand`, `vasteKostenInCategorie`, `budgetWaarschuwing`, query 18 en 24).
 7. **Controle bij invoer.** Komt een nieuwe of gewijzigde uitgave boven het budget van haar soort, dan vraagt de app eerst om bevestiging en toont ze het bedrag erboven. Exact het budget bereiken mag zonder vraag (`bedragBovenBudget`, query 19).
 

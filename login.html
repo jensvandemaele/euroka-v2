@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="nl-BE" id="pagina">
+<!-- Het aanmeldscherm (login.html): aanmelden en een account maken. De homepage is index.html.
+     De kop met het menu en het bevestigingsscherm worden opgebouwd door src/ui.ts (bouwKop en
+     bouwDialoog), zodat ze niet in elk HTML-bestand herhaald staan.
+     Het scherm zelf wordt getekend door src/scherm-aanmelden.ts; src/pagina-aanmelden.ts start de pagina. -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aanmelden – Euroka</title>
+  <meta name="description" content="Euroka is een eenvoudige budget-app voor alle leeftijden, met een seniorenweergave: zie in één cirkel wat vast is, wat u uitgaf en wat u nog kan besteden.">
+  <link rel="icon" type="image/png" href="/img/euroka-icoon.png">
+  <link rel="apple-touch-icon" href="/img/euroka-icoon.png">
+  <link rel="stylesheet" href="./src/input.css">
+</head>
+<body>
+  <a href="#inhoud" class="knop sr-only focus:not-sr-only">Naar de inhoud</a>
+
+  <!-- De kop: leeg in de HTML, gevuld door bouwKop() in src/ui.ts -->
+  <header id="kop" class="border-b border-rand"></header>
+
+  <main id="inhoud" class="mx-auto max-w-5xl px-4 py-8">
+    <!-- Hier komt een bevestiging of een foutmelding na elke actie: toonMelding() in ui.ts. -->
+    <p id="melding" class="mb-6 hidden rounded-xl border-2 p-4 font-bold" role="status" aria-live="polite"></p>
+
+    <section id="scherm-aanmelden" class="verschijn">
+      <img src="/img/euroka-logo.png" alt="" width="397" height="520" class="mx-auto mb-6 h-48 w-auto">
+      <h1 class="kop">Zie in één cirkel hoe u rondkomt.</h1>
+      <p class="mx-auto mt-4 max-w-2xl text-center text-zacht">Wat moet u vast betalen, wat gaf u al uit, en wat kan u deze maand nog besteden? Euroka toont het u groot en duidelijk, zonder koppeling met uw bank.</p>
+      <p class="mx-auto mt-4 max-w-2xl rounded-xl border-2 border-amber p-4"><strong>Dit is een schoolopdracht met fictieve gegevens.</strong> Wil u de app zien met gevulde schermen? Maak dan een account met het e-mailadres <strong>maria.declercq@voorbeeld.be</strong> of <strong>roger.vanhoutte@voorbeeld.be</strong> en een wachtwoord naar keuze. Gebruik geen wachtwoord dat u elders ook gebruikt.</p>
+
+      <div class="mt-8 grid gap-6 md:grid-cols-2">
+        <!-- Formulier aanmelden: meldAan() stuurt e-mailadres en wachtwoord naar Supabase Auth. Links en rechts naast elkaar vanaf tablet (md:grid-cols-2). -->
+        <form id="formulier-aanmelden" class="kaart" novalidate>
+          <h2 class="kop-klein">Aanmelden</h2>
+          <div class="mt-4">
+            <label class="label" for="aanmeld-email">E-mailadres</label>
+            <input class="veld" type="email" id="aanmeld-email" autocomplete="username">
+          </div>
+          <div class="mt-4">
+            <label class="label" for="aanmeld-wachtwoord">Wachtwoord</label>
+            <input class="veld" type="password" id="aanmeld-wachtwoord" autocomplete="current-password">
+          </div>
+          <p id="fout-aanmelden" class="foutregel hidden" role="alert"></p>
+          <button type="submit" class="knop mt-5 w-full">Aanmelden</button>
+        </form>
+
+        <!-- Formulier nieuw account: maakAccount() maakt een account bij Supabase Auth; de database maakt de gebruiker, een eigen zichtrekening en de toegang als eigenaar. -->
+        <form id="formulier-registreren" class="kaart" novalidate>
+          <h2 class="kop-klein">Nieuw account maken</h2>
+          <div class="mt-4">
+            <label class="label" for="registreer-voornaam">Voornaam</label>
+            <input class="veld" type="text" id="registreer-voornaam" autocomplete="given-name">
+          </div>
+          <div class="mt-4">
+            <label class="label" for="registreer-naam">Familienaam</label>
+            <input class="veld" type="text" id="registreer-naam" autocomplete="family-name">
+          </div>
+          <div class="mt-4">
+            <label class="label" for="registreer-email">E-mailadres</label>
+            <input class="veld" type="email" id="registreer-email" autocomplete="email">
+          </div>
+          <div class="mt-4">
+            <label class="label" for="registreer-wachtwoord">Wachtwoord (minstens 8 tekens)</label>
+            <input class="veld" type="password" id="registreer-wachtwoord" autocomplete="new-password">
+          </div>
+          <p class="mt-3 text-zacht">U krijgt meteen een eigen zichtrekening.</p>
+          <p id="fout-registreren" class="foutregel hidden" role="alert"></p>
+          <button type="submit" class="knop mt-5 w-full">Account maken</button>
+        </form>
+      </div>
+
+      <!-- Kaart met de knop naar het contactscherm, ook zonder account. -->
+      <div class="kaart mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <p>Een vraag of een probleem? U kan ons ook zonder account een bericht sturen.</p>
+        <a class="knop-tweede shrink-0" id="knop-naar-contact" href="contact.html">Contact en hulp</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Het bevestigingsscherm: leeg in de HTML, gevuld door bouwDialoog() in src/ui.ts -->
+  <div id="dialoog" class="fixed inset-0 z-10 hidden items-center justify-center bg-black/80 p-4"></div>
+
+  <footer class="mx-auto max-w-5xl px-4 pb-10 text-zacht">
+    <p>Euroka is een schoolopdracht met fictieve gegevens. Uw gegevens staan in een online database (Supabase); alleen u en wie een rekening met u deelt, kan ze zien.</p>
+  </footer>
+
+  <!-- Het startbestand van deze pagina. Vite bundelt het met alles wat het importeert. -->
+  <script type="module" src="./src/pagina-aanmelden.ts"></script>
+</body>
+</html>

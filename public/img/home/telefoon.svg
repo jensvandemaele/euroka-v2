@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 640" role="img" aria-labelledby="t d">
+  <title id="t">Euroka op een smartphone</title>
+  <desc id="d">Het overzicht van Euroka: een cirkel in vier kleuren met in het midden wat u deze maand nog kan besteden.</desc>
+  <defs>
+    <radialGradient id="gloed" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#f5a524" stop-opacity=".35"/><stop offset="1" stop-color="#f5a524" stop-opacity="0"/></radialGradient>
+  </defs>
+  <circle cx="210" cy="290" r="200" fill="url(#gloed)"/>
+  <rect x="60" y="20" width="300" height="600" rx="44" fill="#1b1b1b" stroke="#3a3a3a" stroke-width="4"/>
+  <rect x="76" y="40" width="268" height="560" rx="30" fill="#0e0e0e"/>
+  <rect x="170" y="52" width="80" height="10" rx="5" fill="#3a3a3a"/>
+  <text x="96" y="104" font-family="Anton, Impact, Arial Narrow, sans-serif" font-size="22" fill="#f7f1e3" letter-spacing="1">UW MAAND</text>
+  <text x="96" y="128" font-family="Verdana, Arial, sans-serif" font-size="13" fill="#cfc8b8">november 2026</text>
+  <!-- de cirkel: vast 49 %, noodzaak 16 %, vrije tijd 35 % van de uitgaven + wat overblijft -->
+  <g transform="translate(210 290) rotate(-90)" fill="none" stroke-width="34">
+    <circle r="96" stroke="#3a3a3a"/>
+    <circle r="96" stroke="#f5a524" stroke-dasharray="241 362"/>
+    <circle r="96" stroke="#6cb4ff" stroke-dasharray="78 525" stroke-dashoffset="-245"/>
+    <circle r="96" stroke="#ff8fc7" stroke-dasharray="170 433" stroke-dashoffset="-327"/>
+    <circle r="96" stroke="#5ee0b0" stroke-dasharray="98 505" stroke-dashoffset="-501"/>
+  </g>
+  <text x="210" y="280" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="13" fill="#cfc8b8">Nog te besteden</text>
+  <text x="210" y="312" text-anchor="middle" font-family="Anton, Impact, Arial Narrow, sans-serif" font-size="34" fill="#5ee0b0">€ 336</text>
+  <g font-family="Verdana, Arial, sans-serif" font-size="14" fill="#f7f1e3">
+    <circle cx="104" cy="438" r="8" fill="#f5a524"/><text x="122" y="443">Vast te betalen</text>
+    <circle cx="104" cy="468" r="8" fill="#6cb4ff"/><text x="122" y="473">Noodzaken</text>
+    <circle cx="104" cy="498" r="8" fill="#ff8fc7"/><text x="122" y="503">Vrije tijd</text>
+    <circle cx="104" cy="528" r="8" fill="#5ee0b0"/><text x="122" y="533">Nog te besteden</text>
+  </g>
+  <rect x="96" y="552" width="228" height="30" rx="12" fill="#f5a524"/>
+  <text x="210" y="572" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="13" font-weight="700" fill="#0e0e0e">+ Nieuwe uitgave</text>
+</svg>

@@ -13,6 +13,7 @@ export default defineConfig({
       // Eén ingang per pagina. Zonder deze lijst bouwt Vite alleen index.html.
       input: [
         "index.html",
+        "login.html",
         "overzicht.html",
         "inkomsten.html",
         "uitgaven.html",

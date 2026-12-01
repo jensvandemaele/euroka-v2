@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 380" role="img" aria-labelledby="t d">
+  <title id="t">Standaardweergave en seniorenweergave naast elkaar</title>
+  <desc id="d">Links de standaardweergave met meer cijfers, rechts de seniorenweergave met grote tekst en alleen het belangrijkste.</desc>
+  <rect x="10" y="30" width="250" height="320" rx="22" fill="#1b1b1b" stroke="#3a3a3a" stroke-width="3"/>
+  <text x="34" y="70" font-family="Verdana, Arial, sans-serif" font-size="12" fill="#cfc8b8">STANDAARD · 16 px</text>
+  <g font-family="Verdana, Arial, sans-serif" font-size="12" fill="#f7f1e3">
+    <text x="34" y="104">Binnengekomen</text><text x="236" y="104" text-anchor="end">€ 1.650</text>
+    <text x="34" y="128">Vast te betalen</text><text x="236" y="128" text-anchor="end">€ 763</text>
+    <text x="34" y="152">Noodzaken</text><text x="236" y="152" text-anchor="end">€ 88</text>
+    <text x="34" y="176">Vrije tijd</text><text x="236" y="176" text-anchor="end">€ 463</text>
+  </g>
+  <rect x="34" y="196" width="202" height="8" rx="4" fill="#3a3a3a"/><rect x="34" y="196" width="150" height="8" rx="4" fill="#f5a524"/>
+  <rect x="34" y="214" width="202" height="8" rx="4" fill="#3a3a3a"/><rect x="34" y="214" width="60" height="8" rx="4" fill="#6cb4ff"/>
+  <rect x="34" y="232" width="202" height="8" rx="4" fill="#3a3a3a"/><rect x="34" y="232" width="120" height="8" rx="4" fill="#ff8fc7"/>
+  <text x="34" y="278" font-family="Verdana, Arial, sans-serif" font-size="12" fill="#cfc8b8">Nog te besteden</text>
+  <text x="34" y="310" font-family="Anton, Impact, Arial Narrow, sans-serif" font-size="30" fill="#5ee0b0">€ 336,25</text>
+  <path d="M276 190 h18" stroke="#f5a524" stroke-width="4" stroke-linecap="round"/>
+  <path d="M288 180 l10 10 -10 10" fill="none" stroke="#f5a524" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="310" y="10" width="240" height="360" rx="22" fill="#1b1b1b" stroke="#f5a524" stroke-width="4"/>
+  <text x="334" y="50" font-family="Verdana, Arial, sans-serif" font-size="12" fill="#f5a524" font-weight="700">SENIOREN · tot 24 px</text>
+  <text x="334" y="110" font-family="Verdana, Arial, sans-serif" font-size="24" fill="#f7f1e3">U kan nog</text>
+  <text x="334" y="144" font-family="Verdana, Arial, sans-serif" font-size="24" fill="#f7f1e3">uitgeven:</text>
+  <text x="334" y="214" font-family="Anton, Impact, Arial Narrow, sans-serif" font-size="58" fill="#5ee0b0">€ 336</text>
+  <rect x="334" y="270" width="192" height="64" rx="16" fill="#f5a524"/>
+  <text x="430" y="310" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="20" font-weight="700" fill="#0e0e0e">Uitgave +</text>
+</svg>

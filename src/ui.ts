@@ -263,9 +263,16 @@ export function wisselWeergave(): void {
 
 // ---------- Van pagina wisselen ----------
 
-// Gaat naar een andere pagina. Het aanmeldscherm is index.html, de andere heten zoals hun scherm.
+// Gaat naar een andere pagina. Het aanmeldscherm is login.html, de homepage is index.html,
+// de andere pagina's heten zoals hun scherm.
 export function gaNaar(pagina: string): void {
-  location.href = pagina === "aanmelden" ? "index.html" : `${pagina}.html`;
+  if (pagina === "aanmelden") {
+    location.href = "login.html";
+  } else if (pagina === "home") {
+    location.href = "index.html";
+  } else {
+    location.href = `${pagina}.html`;
+  }
 }
 
 // Meldt af bij Supabase en gaat naar het aanmeldscherm, dat de melding toont.
@@ -296,7 +303,12 @@ export function bouwKop(pagina: string): void {
   logo.setAttribute("alt", "Euroka");
   logo.setAttribute("width", "658");
   logo.setAttribute("height", "240");
-  rij.append(logo);
+  // Het logo is een link naar de homepage.
+  const naarHome = maak("a", "self-start sm:self-center", "");
+  naarHome.setAttribute("href", "index.html");
+  naarHome.setAttribute("aria-label", "Euroka, naar de homepage");
+  naarHome.append(logo);
+  rij.append(naarHome);
 
   const rechts = maak("div", "flex flex-col gap-3 sm:flex-row sm:items-end", "");
   rechts.append(metId(maakKnop("Seniorenweergave", "knop-tweede", wisselWeergave), "knop-weergave"));
@@ -310,6 +322,11 @@ export function bouwKop(pagina: string): void {
     blok.append(lijst);
     rechts.append(blok);
     rechts.append(metId(maakKnop("Afmelden", "knop-tweede", () => meldAf("U bent afgemeld.")), "knop-afmelden"));
+  } else if (pagina !== "aanmelden") {
+    // Een bezoeker zonder account: op elke pagina behalve het aanmeldscherm een knop om aan te melden.
+    const aanmelden = metId(maak("a", "knop", "Aanmelden"), "knop-naar-aanmelden");
+    aanmelden.setAttribute("href", "login.html");
+    rechts.append(aanmelden);
   }
   rij.append(rechts);
   kop.append(rij);

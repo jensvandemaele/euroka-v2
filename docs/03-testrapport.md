@@ -24,7 +24,7 @@ Deze tests zijn uitgevoerd in een testomgeving, niet op jullie computers. De opd
 
 | Wat | Jens | Afaf |
 |---|---|---|
-| De frontend lokaal openen (`index.html`) en de handmatige testlijst van punt 5 doorlopen | | |
+| De frontend lokaal openen (`npm run dev`) en de handmatige testlijst van punt 5 doorlopen | | |
 | De database lokaal aanmaken en de drie scripts uitvoeren | | |
 | **Het echte Supabase-project:** een account maken met `maria.declercq@voorbeeld.be`, de voorbeeldgegevens zien, een uitgave toevoegen, herladen (staat ze er nog?), afmelden en opnieuw aanmelden | | |
 | Supabase: met een tweede account (ander e-mailadres) nakijken dat je de gegevens van Maria niet ziet, en verbinden met koppelcode `ROOS-4821` | | |
@@ -227,7 +227,7 @@ Elke test voert de stappen uit in een echte browser en leest daarna de tekst op 
 |---|---|---|
 | P01 | Een pagina openen zonder aan te melden stuurt naar het aanmeldscherm | Geslaagd |
 | P02 | Na aanmelden: overzicht.html met de welkomstmelding | Geslaagd |
-| P03 | Wie aangemeld is en index.html opent, komt op het overzicht | Geslaagd |
+| P03 | Wie aangemeld is en login.html opent, komt op het overzicht | Geslaagd |
 | P04 | De gekozen maand reist mee naar een andere pagina (oktober 2026) | Geslaagd |
 | P05 | Het menu toont de open pagina: alleen Budgetten is actief | Geslaagd |
 | P06 | De terugknop van de browser werkt: terug op het overzicht, nog in oktober | Geslaagd |
@@ -388,6 +388,23 @@ Dit is de testlijst van de eerste versie, met de resultaten die toen genoteerd z
 | 27 | Weergave per account | Andre aanmelden, daarna Maria | Andre standaard (16 px), Maria seniorenweergave (24 px) | In orde |
 | 28 | Standaardweergave | Maria, knop Standaardweergave | Kerncijfers € 1.650,00, € 859,00, € 775,80 en zes soorten uitgaven | In orde |
 | 29 | Weergave onthouden | Pagina herladen | Zelfde weergave als vóór het herladen | In orde |
+
+### Homepage en de verhuis van het aanmeldscherm naar login.html (1 december 2026)
+
+Getest op de gebouwde versie (`npm run bouw`) in de submap `/euroka-v2/`, zoals op GitHub Pages, met Chromium op 1366, 768 en 390 px breed, zonder aanmelding.
+
+| Nr | Test | Resultaat |
+|---|---|---|
+| H01 | De homepage (`index.html`) opent zonder aanmelden; geen consolefouten, geen kapotte bestanden | Geslaagd |
+| H02 | Geen horizontale scroll op 1366, 768 en 390 px | Geslaagd |
+| H03 | De vijf illustraties en het logo laden (`img/home/*.svg`) | Geslaagd |
+| H04 | "Gratis account maken" opent `login.html#formulier-registreren` en het formulier bestaat | Geslaagd |
+| H05 | Overzicht, inkomsten, uitgaven, budgetten, zichtrekening en instellingen sturen zonder aanmelden naar `login.html` | Geslaagd (6 van 6) |
+| H06 | Contact werkt zonder aanmelden; "Terug naar aanmelden" wijst naar `login.html` | Geslaagd |
+| H07 | Het logo in de kop gaat naar de homepage | Geslaagd |
+| H08 | De knop Seniorenweergave op de homepage maakt de tekst groter (16 → 18 px) | Geslaagd |
+| H09 | In de kop staat voor een bezoeker de knop "Aanmelden", behalve op `login.html` zelf | Geslaagd |
+| H10 | Aangemeld: de knoppen van de homepage worden "Naar mijn overzicht" | Nog te testen met het echte Supabase-project |
 
 ## 6. Bekende problemen
 
