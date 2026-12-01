@@ -93,8 +93,12 @@ body {
   .knop { @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl bg-amber px-5 py-2 font-bold text-nacht transition duration-200 hover:brightness-110; }
   .knop-tweede { @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl border-2 border-papier px-5 py-2 font-bold text-papier transition duration-200 hover:bg-papier hover:text-nacht; }
   .knop-gevaar { @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl border-2 border-fout px-5 py-2 font-bold text-fout transition duration-200 hover:bg-fout hover:text-nacht; }
-  .navknop { hyphens: auto; overflow-wrap: normal; @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl border-2 border-rand px-2 py-2 text-center font-bold text-papier transition duration-200 hover:border-amber; }
-  .navknop-actief { @apply border-amber bg-amber text-nacht; }
+  /* Het menu: rustige tekst zonder kader. Alleen de pagina die open staat, krijgt de amberkleur.
+     Een menuknop blijft minstens 48 px hoog (min-h-12): makkelijk aan te klikken, ook voor senioren. */
+  .navknop { @apply inline-flex min-h-12 cursor-pointer items-center justify-start rounded-xl px-4 sm:justify-center py-2 font-bold text-zacht transition duration-200 hover:bg-kaart hover:text-papier; }
+  .navknop-actief { @apply bg-amber text-nacht hover:bg-amber hover:text-nacht; }
+  /* Een rustige knop zonder kader voor de kop (Seniorenweergave, Afmelden). */
+  .knop-stil { @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl px-4 py-2 font-bold text-zacht underline decoration-rand underline-offset-4 transition duration-200 hover:bg-kaart hover:text-papier hover:decoration-amber; }
   /* Een knop of keuzelijst die uit staat (bijvoorbeeld "Volgende maand" in de maand van vandaag). */
   .knop-tweede:disabled, .veld:disabled { @apply cursor-not-allowed opacity-40; }
   .knop-tweede:disabled:hover { @apply bg-transparent text-papier; }
@@ -151,5 +155,5 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .verschijn { animation: none; }
   .band-inhoud { animation: none; }
-  .knop, .knop-tweede, .knop-gevaar, .navknop { transition: none; }
+  .knop, .knop-tweede, .knop-gevaar, .navknop, .knop-stil { transition: none; }
 }

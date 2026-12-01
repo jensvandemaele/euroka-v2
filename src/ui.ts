@@ -37,12 +37,12 @@ export const toestand: Toestand = {
 const MENU: [string, string][] = [
   ["overzicht", "Overzicht"],
   ["inkomsten", "Inkomsten"],
-  ["uitgaven", "Uitgaven en vaste kosten"],
+  ["uitgaven", "Uitgaven"],
   ["budgetten", "Budgetten"],
   ["rekening", "Zichtrekening"],
   ["instellingen", "Instellingen"],
-  ["contact", "Contact"],
 ];
+// Contact staat niet in het menu: de link "Contact en hulp" staat onderaan elke pagina (footer).
 
 
 // ---------- Hulpfuncties voor de pagina ----------
@@ -298,18 +298,22 @@ function metId(nieuw: HTMLElement, id: string): HTMLElement {
 export function bouwKop(pagina: string): void {
   const kop = element("kop");
   kop.replaceChildren();
-  const rij = maak("div", "mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-5", "");
+  // Eén raster met twee kolommen. Computer: rij 1 = logo | knoppen, rij 2 = menu.
+  // Gsm (aangemeld): rij 1 = logo | hamburgerknop, daaronder het menu onder elkaar en dan de knoppen.
+  const raster = maak("div", "mx-auto grid max-w-5xl grid-cols-[1fr_auto] items-center gap-x-4 px-4", "");
   const logo = maak("img", "h-14 w-auto", "");
   logo.setAttribute("src", "img/euroka-liggend.png");
   logo.setAttribute("alt", "Euroka");
   logo.setAttribute("width", "658");
   logo.setAttribute("height", "240");
-  // Het logo is een link naar de homepage.
-  const naarHome = maak("a", "", "");
-  naarHome.setAttribute("href", "index.html");
-  naarHome.setAttribute("aria-label", "Euroka, naar de homepage");
+  // Het logo is een link: wie aangemeld is, gaat naar zijn overzicht (dashboard);
+  // een bezoeker of iemand die afgemeld is, gaat naar de homepage.
+  const aangemeld = toestand.aangemeldId !== null;
+  const naarHome = maak("a", "justify-self-start py-5", "");
+  naarHome.setAttribute("href", aangemeld ? "overzicht.html" : "index.html");
+  naarHome.setAttribute("aria-label", aangemeld ? "Euroka, naar mijn overzicht" : "Euroka, naar de homepage");
   naarHome.append(logo);
-  rij.append(naarHome);
+  raster.append(naarHome);
 
   // De hamburgerknop: alleen op een smal scherm (gsm) en alleen voor wie aangemeld is (dan is er een menu).
   // Hij toont of verbergt de knoppen en het menu.
@@ -317,41 +321,43 @@ export function bouwKop(pagina: string): void {
     const hamburger = metId(maakKnop("☰ Menu", "knop-tweede sm:hidden", wisselMenu), "knop-menu");
     hamburger.setAttribute("aria-expanded", "false");
     hamburger.setAttribute("aria-controls", "kop-knoppen kop-menu");
-    rij.append(hamburger);
+    raster.append(hamburger);
   }
 
-  const rechts = maak("div", "flex flex-col gap-3 sm:flex-row sm:items-end", "");
-  rechts.append(metId(maakKnop("Seniorenweergave", "knop-tweede", wisselWeergave), "knop-weergave"));
+  // Op gsm staan de knoppen onder elkaar, links uitgelijnd, met een lijn erboven; op de computer naast elkaar.
+  const rechts = maak("div", "flex flex-col items-start gap-2 sm:flex-row sm:items-center", "");
+  rechts.append(metId(maakKnop("Seniorenweergave", "knop-stil", wisselWeergave), "knop-weergave"));
   if (toestand.aangemeldId !== null) {
-    const blok = maak("div", "", "");
-    const label = maak("label", "label", "Rekening");
+    const blok = maak("div", "w-full sm:w-auto", "");
+    // Het label is er voor de schermlezer; op het scherm zegt de keuzelijst zelf welke rekening open staat.
+    const label = maak("label", "sr-only", "Rekening");
     label.setAttribute("for", "kies-rekening");
     blok.append(label);
     const lijst = metId(maak("select", "veld", ""), "kies-rekening");
     lijst.addEventListener("input", () => kiesRekening(pagina));
     blok.append(lijst);
     rechts.append(blok);
-    rechts.append(metId(maakKnop("Afmelden", "knop-tweede", () => meldAf("U bent afgemeld.")), "knop-afmelden"));
+    rechts.append(metId(maakKnop("Afmelden", "knop-stil", () => meldAf("U bent afgemeld.")), "knop-afmelden"));
   } else if (pagina !== "aanmelden") {
     // Een bezoeker zonder account: op elke pagina behalve het aanmeldscherm een knop om aan te melden.
-    const aanmelden = metId(maak("a", "knop", "Aanmelden"), "knop-naar-aanmelden");
+    const aanmelden = metId(maak("a", "knop w-full sm:w-auto", "Aanmelden"), "knop-naar-aanmelden");
     aanmelden.setAttribute("href", "login.html");
     rechts.append(aanmelden);
   }
-  // Aangemeld op gsm: de knoppen staan verborgen tot de hamburgerknop ze toont; vanaf sm altijd zichtbaar.
+  // Aangemeld: op gsm verborgen tot de hamburgerknop ze toont (rij 3, onder het menu); vanaf sm altijd zichtbaar.
   // Een bezoeker heeft geen menu: zijn knoppen staan altijd op het scherm.
-  const knoppenKlassen = toestand.aangemeldId !== null ? "hidden w-full sm:block sm:w-auto" : "w-full sm:w-auto";
+  const knoppenKlassen = toestand.aangemeldId !== null
+    ? "hidden col-span-2 row-start-3 border-t border-rand py-4 sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:block sm:border-0 sm:py-0"
+    : "col-span-2 pb-5 sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:pb-0";
   const knoppen = metId(maak("div", knoppenKlassen, ""), "kop-knoppen");
   knoppen.append(rechts);
-  rij.append(knoppen);
-  kop.append(rij);
-  // Ook het menu zelf staat in een blok dat de hamburgerknop toont of verbergt.
-  const menublok = metId(maak("div", "hidden sm:block", ""), "kop-menu");
-  kop.append(menublok);
+  raster.append(knoppen);
 
   // Het menu: gewone links. De pagina die open staat, krijgt de amberkleur.
+  // Op gsm onder elkaar (rij 2), op de computer naast elkaar.
   if (toestand.aangemeldId !== null) {
-    const menu = metId(maak("nav", "mx-auto grid max-w-5xl grid-cols-2 gap-2 px-4 pb-4 sm:grid-cols-4 lg:grid-cols-7", ""), "navigatie");
+    const menublok = metId(maak("div", "hidden col-span-2 row-start-2 sm:block", ""), "kop-menu");
+    const menu = metId(maak("nav", "flex flex-col gap-1 pb-4 sm:flex-row sm:flex-wrap", ""), "navigatie");
     menu.setAttribute("aria-label", "Hoofdmenu");
     for (const [naam, tekst] of MENU) {
       const link = metId(maak("a", naam === pagina ? "navknop navknop-actief" : "navknop", tekst), `nav-${naam}`);
@@ -362,7 +368,9 @@ export function bouwKop(pagina: string): void {
       menu.append(link);
     }
     menublok.append(menu);
+    raster.append(menublok);
   }
+  kop.append(raster);
 }
 
 // De hamburgerknop: toont of verbergt op gsm de knoppen en het menu in de kop.

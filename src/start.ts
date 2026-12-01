@@ -30,8 +30,8 @@ export async function startPagina(pagina: string, koppel: () => void, maakLeeg: 
     gaNaar("aanmelden");
     return;
   }
-  // Wie al aangemeld is, hoeft het aanmeldscherm niet meer te zien.
-  if (aanmelding.authId !== null && pagina === "aanmelden") {
+  // Wie al aangemeld is, hoeft het aanmeldscherm en de homepage niet meer te zien: hij blijft bij zijn overzicht.
+  if (aanmelding.authId !== null && (pagina === "aanmelden" || pagina === "home")) {
     gaNaar("overzicht");
     return;
   }
