@@ -15,7 +15,7 @@ Duo 3 (Jens en Afaf), Syntra West, Full Stack Development. Alle gegevens zijn fi
 | PostgreSQL | getest op 16 | De relationele database | De database van de cursus; de scripts zijn getest met `psql` |
 | GitHub Pages | | Publieke URL | Gratis voor statische bestanden |
 
-Bewust niet gebruikt: een framework, `async` en `await`, een bibliotheek voor grafieken. `import` en `export` zijn er alleen omdat Vite modules nodig heeft. Het cirkeldiagram is een ronde `div` met een `conic-gradient`.
+Bewust niet gebruikt: een framework en een bibliotheek voor grafieken. `import` en `export` zijn er alleen omdat Vite modules nodig heeft; `async` en `await` staan alleen in `src/database.ts` en in de functies die op de database wachten. Het cirkeldiagram is een ronde `div` met een `conic-gradient`.
 
 ## 2. Frontendarchitectuur
 
@@ -24,7 +24,8 @@ Bewust niet gebruikt: een framework, `async` en `await`, een bibliotheek voor gr
 | Laag | Bestand | Taak | Raakt de pagina aan? |
 |---|---|---|---|
 | Types | `src/types.ts` | Eén type per tabel, plus de types voor resultaten | nee |
-| Gegevens | `src/data.ts` | Testgegevens, laden en bewaren, nakijken met type guards | nee |
+| Gegevens | `src/data.ts` | Nakijken met type guards wat uit Supabase of uit `localStorage` komt; de voorkeuren in `localStorage` | nee |
+| Database | `src/database.ts`, `src/supabase.ts`, `src/config.ts` | Alles wat met Supabase praat: aanmelden, laden, bewaren | nee |
 | Logica | `src/logica.ts` | Berekeningen, validatie, de zeven businessregels | nee |
 | Gedeeld | `src/ui.ts` | Toestand van de app, hulpfuncties, kop met menu, bevestigingsscherm, weergaven, wisselen van pagina en maand | ja |
 | Schermen | `src/scherm-aanmelden.ts`, `-overzicht`, `-inkomsten`, `-uitgaven`, `-budgetten`, `-rekening`, `-instellingen`, `-contact` | Eén scherm tekenen en zijn formulieren afhandelen | ja |
@@ -171,22 +172,23 @@ In TablePlus: maak de database `euroka`, open elk bestand in een query-tab en ki
 | TablePlus | Database bekijken | € 0 | Gratis versie: twee tabs |
 | Tailwind CSS, TypeScript, Vite, Node.js | Bouwen | € 0 | Open source |
 | GitHub Actions | De app bouwen en online zetten | € 0 | Gratis voor publieke repositories |
+| Supabase | Online database, aanmelden, beveiliging per rij | € 0 | Gratis plan: 500 MB database per project, 50 000 maandelijks actieve gebruikers, hoogstens 2 actieve projecten. Een gratis project wordt gepauzeerd na 1 week zonder activiteit. Het betalende plan begint bij $ 25 per maand |
 | Lettertypes | Anton en Atkinson Hyperlegible | € 0 | Open licentie (OFL); lokaal, met licentietekst in `fonts/` |
 
-Totaal: € 0. Er zijn geen verborgen of toekomstige kosten zolang de app een frontend zonder backend blijft.
+Totaal: € 0. Een toekomstige kost komt er alleen als de app boven de limieten van het gratis plan van Supabase groeit of het project niet mag pauzeren: dan is het betalende plan nodig.
 
 ## 8. Veiligheid
 
 - Alle gegevens zijn fictief. Er staat geen echt wachtwoord en geen databasewachtwoord in het project.
 - Aanmelden gebeurt met Supabase Auth; de app bewaart zelf geen wachtwoorden. Bevestiging per e-mail staat uit zodat de voorbeeldadressen werken.
 - Tekst van een gebruiker komt altijd op de pagina met `textContent`, nooit met `innerHTML`.
-- De app stuurt niets naar een server en laadt niets van een andere server.
+- De app praat alleen met Supabase, voor de gegevens en het aanmelden. Lettertypes en afbeeldingen staan lokaal; er wordt niets van een andere server geladen.
 
 ## 9. Problemen en oplossingen
 
 | Probleem | Oplossing |
 |---|---|
-| Twee versies van de app (Euroka en Maandbalans) | Naast de opdracht gelegd. Maandbalans gebruikte leerstof buiten de grenzen (`async`, modules, Supabase, Row Level Security). Euroka werd de basis; de sterke punten van Maandbalans zijn overgenomen binnen de grenzen: budgetten, contactscherm, verwachte resultaten bij de query's, lokale lettertypes, maandknoppen, het dossier |
+| Twee versies van de app (Euroka en Maandbalans) | Naast de opdracht gelegd. Euroka werd de basis; de sterke punten van Maandbalans zijn overgenomen: budgetten, contactscherm, verwachte resultaten bij de query's, lokale lettertypes, maandknoppen, het dossier. Modules, `async` en Supabase kwamen er later bij, toen de docent Vite en Supabase vroeg (zie verder in deze tabel) |
 | Constructies die niet in de lessen stonden (`continue`, `Math.round`, `concat`, `WITH` vóór `INSERT`, …) | Herschreven met leerstof uit de lessen; de lijst staat in de README onder "Controle tegen de leerstof" |
 | Decimale getallen geven afrondingsfouten (0,1 + 0,2 is niet exact 0,3) | Budgetten vergelijken we in centen, als gehele getallen (`bepaalToestand`, `bedragBovenBudget`) |
 | De docent verkiest een HTML-bestand per pagina | Opgesplitst in acht pagina's. Om de kop niet acht keer te herhalen, bouwt `ui.ts` ze op; de keuze van rekening en maand reist mee via `localStorage` |
@@ -196,12 +198,12 @@ Totaal: € 0. Er zijn geen verborgen of toekomstige kosten zolang de app een fr
 | De keuzelijst met maanden toonde alleen maanden met gegevens | Vervangen door een maandkiezer (`<input type="month">`): elke maand tot en met vandaag is te kiezen. `leesMaand` vangt een leeg veld, onzin en een maand in de toekomst op |
 | In een nieuwe maand begon het overzicht leeg | Het overzicht opent met de nieuwste maand waarin iets ingevoerd is (`startMaand`); met de knoppen ga je naar een andere maand |
 | De lettertypes kwamen van de servers van Google | Lokaal in `fonts/` gezet, met `@font-face` in `src/input.css` |
-| Een oude opslag in de browser mist de nieuwe lijsten | De opslag kreeg een nieuwe sleutel; een opslag met een verkeerde vorm valt terug op de testgegevens, met een melding |
 
 ## 10. Beperkingen
 
 - Bevestiging per e-mail staat uit; berichten uit het contactformulier worden bewaard maar niet beantwoord.
-- De gegevens staan alleen in de browser waarin je werkt. Frontend en database zijn niet gekoppeld.
+- De gekozen rekening en maand staan alleen in de browser waarin je werkt; de gegevens zelf staan in Supabase.
+- Het gratis plan van Supabase pauzeert een project na 1 week zonder activiteit; dan werkt aanmelden niet tot het project opnieuw gestart is.
 - Een bericht van het contactscherm wordt bewaard maar niet verstuurd.
 - Een budget geldt voor elke maand hetzelfde.
 - De maandkiezer toont alleen in Chrome, Edge en Brave een kalender; in Firefox en Safari op een computer is het een tekstveld.

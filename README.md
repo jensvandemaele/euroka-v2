@@ -90,7 +90,7 @@ Nodig: Node.js 20 of hoger.
 | `src/start.ts` | `startPagina`: wat elke pagina doet bij het laden (aanmelding nakijken, keuze terughalen, kop bouwen, scherm tekenen) |
 | `vite.config.js` | De instellingen van Vite: relatieve paden en de Tailwind-plugin |
 | `.github/workflows/publiceer.yml` | Bouwt de app en zet de map `dist` op GitHub Pages bij elke push naar `main` |
-| `dist/` | Het gebouwde resultaat van `npm run bouw`: één HTML-, één CSS- en één JavaScript-bestand, plus logo en lettertypes. Staat niet in de repository (`.gitignore`) |
+| `dist/` | Het gebouwde resultaat van `npm run bouw`: de negen HTML-bestanden, één CSS-bestand, een JavaScript-bestand per pagina en één gedeeld JavaScript-bestand, plus logo en lettertypes. Staat niet in de repository (`.gitignore`) |
 | `fonts/` | De lettertypes Anton en Atkinson Hyperlegible, met hun licentie (OFL) |
 | `docs/` | Het dossier: projectvoorstel, technische documentatie, testrapport, ERD en schermafbeeldingen |
 | `database/` | De PostgreSQL-scripts en het ERD |
@@ -103,7 +103,7 @@ Nodig: Node.js 20 of hoger.
 | HTML | De structuur van de pagina, met `<label>` bij elk veld | `ui.ts` zoekt elementen op hun `id` |
 | Tailwind CSS v4 | Snel een consistente, responsieve stijl zonder eigen CSS-bestanden vol regels | De Tailwind-plugin van Vite leest `index.html` en `src/` en maakt de CSS |
 | TypeScript | Fouten vinden vóór de browser ze toont; types die de database volgen | `tsc` kijkt alleen na (`npm run controleer`); Vite zet de `.ts`-bestanden om naar JavaScript |
-| Vite | Bundelt de CSS en de JavaScript, verder niets | Leest `index.html`, volgt `src/start.ts` en `src/input.css`, en schrijft één CSS- en één JavaScript-bestand naar `dist` |
+| Vite | Bundelt de CSS en de JavaScript, verder niets | Leest de negen HTML-bestanden uit `vite.config.js`, volgt hun `src/pagina-….ts` en `src/input.css`, en schrijft de gebundelde bestanden naar `dist` |
 | Supabase | Online database met aanmelden en beveiliging per rij | `database.ts` laadt en bewaart; zie de sectie over Supabase |
 | `localStorage` | Onthoudt de weergave en de gekozen rekening en maand tussen twee pagina's | `data.ts` |
 | PostgreSQL | De echte relationele database, los van de frontend | De types in `types.ts` volgen de tabellen |
@@ -170,7 +170,7 @@ In TablePlus open je elk bestand in een query-tab en kies je **Run All**. Met `p
 
 Het ERD staat als afbeelding in `docs/erd.png`. De bron is `database/erd.mmd` (Mermaid).
 
-### Hoe frontend en database later kunnen samenwerken
+### Hoe frontend en database samenwerken
 
 De frontend werkt met de online database bij Supabase (zie hierboven). De scripts in `database/` zijn dezelfde database voor een lokale PostgreSQL, binnen de leerstof van hoofdstuk 9.
 
@@ -224,7 +224,7 @@ De cursus werkt in de terminal, niet in een webpagina. Deze onderdelen staan in 
 | `Number(tekst)` en `Number.isNaN` | van een tekst een getal maken: een ingetikt bedrag, een nummer uit een keuzelijst, de dag en maand uit een datum | `src/logica.ts`, de schermbestanden en één keer in `src/data.ts` |
 | `new Date()` met `getFullYear`, `getMonth`, `getDate` | de datum van vandaag | alleen in de functie `vandaag` in `src/logica.ts` |
 
-`import` en `export` staan in elk bestand, omdat Vite alleen modules bundelt; de docent liet de limiet daarvoor los. Er is geen `async`, `await`, `Promise`, `fetch`, `setTimeout`, eigen generic, `enum`, `any` of bibliotheek in de code van de app gebruikt. `vite.config.js` gebruikt `defineConfig` en de Tailwind-plugin: dat is instelling, geen code van de app.
+`import` en `export` staan in elk bestand, omdat Vite alleen modules bundelt; de docent liet de limiet daarvoor los. `async`, `await` en `Promise` staan alleen in `src/database.ts` en in de functies die op de database wachten, en de enige bibliotheek is `@supabase/supabase-js` (zie de sectie over Supabase). `setTimeout` staat één keer in `src/scherm-aanmelden.ts`, om de cursor in het eerste veld te zetten. Er is geen `fetch`, eigen generic, `enum` of `any` in de code van de app gebruikt. `vite.config.js` gebruikt `defineConfig` en de Tailwind-plugin: dat is instelling, geen code van de app.
 
 ## Businessregels
 
@@ -254,12 +254,12 @@ De frontend kijkt deze regels na. In een echte toepassing doet de backend dat.
 ## Beperkingen
 
 - Aanmelden gebeurt met Supabase Auth. Bevestiging per e-mail staat uit, zodat de voorbeeldadressen werken; in een echte app zou dat aan staan.
-- De gegevens staan alleen in de browser waarin u werkt. Een andere browser of een ander toestel begint opnieuw met de testgegevens.
+- De gegevens staan online in Supabase: wie zich op een ander toestel aanmeldt, ziet dezelfde gegevens. Alleen de gekozen rekening en maand staan in de browser (`localStorage`).
+- Het gratis plan van Supabase pauzeert een project na 1 week zonder activiteit. Dan werkt aanmelden niet tot het project in het dashboard van Supabase opnieuw gestart is.
 - "Mag meekijken" bij de vertrouwenspersoon wordt bewaard, maar er is nog geen apart scherm waar die persoon kan meekijken.
 - De testgegevens zijn van oktober en november 2026. Het overzicht opent daarom met de nieuwste maand waarin iets ingevoerd is (november 2026). Met "Volgende maand" gaat u naar de maand van vandaag.
-- Een bericht van het contactscherm wordt bewaard in de browser en niet echt verstuurd. Niemand leest of beantwoordt het.
+- Een bericht van het contactscherm wordt bewaard in de database en niet echt verstuurd. Niemand leest of beantwoordt het.
 - Een budget geldt voor elke maand hetzelfde. Een ander bedrag voor één bepaalde maand kan niet.
-- Wie een vorige versie al gebruikte, begint opnieuw met de testgegevens: de opslag kreeg een nieuwe sleutel omdat de gegevens een andere vorm kregen.
 
 ## Publiceren (gratis)
 
@@ -276,11 +276,12 @@ De map `dist` staat niet in de repository. GitHub bouwt ze zelf:
 | GitHub en GitHub Pages | € 0 | Een gratis account publiceert alleen vanuit een publieke repository |
 | Tailwind CSS, TypeScript, Vite | € 0 | Open source |
 | GitHub Actions | € 0 | Gratis voor publieke repositories |
+| Supabase | € 0 | Gratis plan: 500 MB database per project, 50 000 maandelijks actieve gebruikers, hoogstens 2 actieve projecten. Een gratis project wordt gepauzeerd na 1 week zonder activiteit. Het betalende plan begint bij $ 25 per maand |
 | Lettertypes Anton en Atkinson Hyperlegible | € 0 | Open licentie (OFL). Ze staan lokaal in `fonts/`, met de licentietekst erbij; de app laadt niets van de servers van Google |
 | PostgreSQL | € 0 | Draait lokaal |
 | TablePlus | € 0 | De gratis versie laat maar twee tabs toe |
 
-Totaal: € 0.
+Totaal: € 0. Een toekomstige kost komt er alleen als de app boven de limieten van het gratis plan van Supabase groeit of het project niet mag pauzeren.
 
 ## Tests
 
